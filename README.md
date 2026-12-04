@@ -32,7 +32,12 @@ signed telemetry chain, the witness channel, both tamper detectors, the GSU
 wear engine, and the full risk/pricing engine all run end to end and are unit
 tested. Not yet built: the React dashboard (`web/`), the real data fetch runs
 against Summit/Supercloud/Titan, the Cox-model calibration notebooks, and the
-live market scrapers beyond the interface in `market/scrapers/`.
+live market scrapers beyond the interface in `market/scrapers/` (the daily
+scrape workflow is a placeholder until providers are wired in).
+
+Also in the repo: a Titan condition-pricing analysis (`analysis/`) built on the
+public ORNL Titan GPU-lifetime summary in `data/public/titan/`, and the
+finale shortlist write-up (`docs/shortlist/`).
 
 ## Layout
 
@@ -50,14 +55,32 @@ market/     rental-price normalization and index construction
 data/       fetch scripts for the three real datasets, plus a synthetic fixture generator
 eval/       tamper-detection evaluation across many nodes and attack types
 configs/    every model parameter, each tagged with its source or "assumption"
+analysis/   Titan condition-based pricing analysis; outputs (figures, results.json) in analysis/out/
+docs/       shortlist submission (LaTeX source, PDF, figures)
 tests/      unit tests for the chain, GSU, pricing, divergence detector, tranching, Monte Carlo
 ```
 
+`witness/HARDWARE.md` describes the physical power-witness design for the pilot.
+`IMPLEMENTATION PLAN.md` is the authoritative design document.
+
 ## Running it
 
+Requires Python 3.11+.
+
 ```bash
-pip install -e ".[dev]"
+pip install -e ".[dev]"   # add ",stats" extra for lifelines (Cox/Kaplan-Meier)
 pytest
+ruff check .
+```
+
+CI (`.github/workflows/ci.yml`) runs `pytest -q` on every push to `main` and
+on pull requests. `.github/workflows/scrape.yml` is a daily market-scrape job
+(03:00 UTC, also manually dispatchable), currently a stub.
+
+To reproduce the Titan analysis (needs the `stats` extra):
+
+```bash
+python analysis/titan_condition_pricing.py
 ```
 
 To exercise the full chain end to end on synthetic data (no network needed):
@@ -83,6 +106,10 @@ To run the ledger service locally:
 ```bash
 uvicorn ledger.app:app --reload
 ```
+
+The service keeps all state in process memory (dev only). Endpoints:
+`POST /v1/nonce`, `POST /v1/telemetry/batch`, `POST /v1/witness/batch`,
+`GET /v1/devices/{id}/logbook`, `GET /v1/alerts`, `GET /v1/roots/{hour}`.
 
 ## Known gaps to close before the finale
 
