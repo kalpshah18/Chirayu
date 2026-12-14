@@ -15,8 +15,7 @@ def test_mixture_quantile_sits_between_components():
     a, b = rng.normal(0, 1, 50_000), rng.normal(5, 1, 50_000)
     q = weighted_quantile([a, b], [0.5, 0.5], 0.5)
     assert 0.0 < q < 5.0
-    assert weighted_quantile([a, b], [1.0, 0.0], 0.99) == attachment_point(a, 0.01) or \
-        abs(weighted_quantile([a, b], [1.0, 0.0], 0.99) - attachment_point(a, 0.01)) < 0.02
+    assert abs(weighted_quantile([a, b], [1.0, 0.0], 0.99) - attachment_point(a, 0.01)) < 0.02
 
 
 def test_ce_and_advance_are_complements():

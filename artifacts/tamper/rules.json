@@ -1,0 +1,239 @@
+{
+ "meta": {
+  "run_id": "44b8e4b-823edbb3",
+  "git_sha": "44b8e4be1f24624b4d86ead703735f04bf79122b",
+  "created_at": "2026-12-14T07:35:02+00:00",
+  "config_hash": "823edbb36b842cd6e23c85bb7270b339abf43c0b8b6e4799b5190c7493a21e32",
+  "seed": null,
+  "inputs": [
+   "artifacts/tamper/economics.json",
+   "artifacts/tamper/summary.json",
+   "artifacts/tamper/rules_per_event.parquet",
+   "artifacts/archetypes.json"
+  ]
+ },
+ "rules": [
+  {
+   "attack": "underreport_load",
+   "title": "Under-report power",
+   "what_happens": "Witness divergence -> alarm -> month billed at the p95 GSU rate + audit",
+   "why": "Evaded $ before the alarm < penalty",
+   "holds": true,
+   "evidence": [
+    {
+     "label": "underreport_load k=0.9",
+     "kind": "underreport_load",
+     "severity": 0.9,
+     "p_detect_window": 0.46176470588235297,
+     "expected_gain_usd": 0.0490310536503846,
+     "expected_penalty_usd": 15.719150858094302,
+     "sustained_gain_usd": 0.22477002027223647,
+     "sustained_penalty_usd": 34.04147319587301,
+     "holds": true,
+     "basis": "per GPU per 6 h attack window; penalty = month re-billed at p95"
+    },
+    {
+     "label": "underreport_load k=0.8",
+     "kind": "underreport_load",
+     "severity": 0.8,
+     "p_detect_window": 0.7235294117647059,
+     "expected_gain_usd": 0.029300752500326828,
+     "expected_penalty_usd": 24.630007077014,
+     "sustained_gain_usd": 0.12991745143771666,
+     "sustained_penalty_usd": 34.04147319587301,
+     "holds": true,
+     "basis": "per GPU per 6 h attack window; penalty = month re-billed at p95"
+    },
+    {
+     "label": "underreport_load k=0.6",
+     "kind": "underreport_load",
+     "severity": 0.6,
+     "p_detect_window": 0.9382352941176471,
+     "expected_gain_usd": 0.014637644489871468,
+     "expected_penalty_usd": 31.938911616127914,
+     "sustained_gain_usd": 0.04994671127270738,
+     "sustained_penalty_usd": 34.04147319587301,
+     "holds": true,
+     "basis": "per GPU per 6 h attack window; penalty = month re-billed at p95"
+    }
+   ]
+  },
+  {
+   "attack": "underreport_heat",
+   "title": "Under-report temperature",
+   "what_happens": "Billing temperature floor: T_bill = max(T_reported, T_hat(P_witness) - 2 sigma_T)",
+   "why": "Can't report cooler than the power you drew implies",
+   "holds": true,
+   "evidence": [
+    {
+     "label": "underreport_heat -3C",
+     "kind": "underreport_heat",
+     "severity": 3.0,
+     "p_detect_window": 0.0058823529411764705,
+     "expected_gain_usd_without_floor": 0.10407355220840302,
+     "expected_gain_usd": 0.06701634614353534,
+     "gain_p95_usd": 0.27732334473372294,
+     "share_removed_by_floor": 0.35606746650351806,
+     "cap_usd_mean": 0.08348884415694363,
+     "expected_penalty_usd": 0.0,
+     "n_events": 339,
+     "sustained_month_usd_at_cap": 10.157809372428142,
+     "sustained_month_pct_of_reserve_bill": 10.296286816968772,
+     "holds": true,
+     "basis": "Not caught by the witness (power is real). The floor bills at least T_hat(P) - 2 sigma, so the gain is capped by what reporting exactly the floor would hide, however large the lie. Holds if the mean gain under the floor <= that cap. The cap is not zero: a sustained floor-hugging lie is the residual the thermal detector (B6) targets."
+    },
+    {
+     "label": "underreport_heat -5C",
+     "kind": "underreport_heat",
+     "severity": 5.0,
+     "p_detect_window": 0.0058823529411764705,
+     "expected_gain_usd_without_floor": 0.16984127959298342,
+     "expected_gain_usd": 0.08913092931612306,
+     "gain_p95_usd": 0.37699835954408356,
+     "share_removed_by_floor": 0.4752104463077462,
+     "cap_usd_mean": 0.09310419873485762,
+     "expected_penalty_usd": 0.0,
+     "n_events": 340,
+     "sustained_month_usd_at_cap": 11.32767751274101,
+     "sustained_month_pct_of_reserve_bill": 11.482103312343291,
+     "holds": true,
+     "basis": "Not caught by the witness (power is real). The floor bills at least T_hat(P) - 2 sigma, so the gain is capped by what reporting exactly the floor would hide, however large the lie. Holds if the mean gain under the floor <= that cap. The cap is not zero: a sustained floor-hugging lie is the residual the thermal detector (B6) targets."
+    },
+    {
+     "label": "underreport_heat -10C",
+     "kind": "underreport_heat",
+     "severity": 10.0,
+     "p_detect_window": 0.008823529411764706,
+     "expected_gain_usd_without_floor": 0.26879071867978377,
+     "expected_gain_usd": 0.06310594789750597,
+     "gain_p95_usd": 0.2926333745858696,
+     "share_removed_by_floor": 0.7652227420371406,
+     "cap_usd_mean": 0.06648532252599937,
+     "expected_penalty_usd": 0.0,
+     "n_events": 340,
+     "sustained_month_usd_at_cap": 8.08904757399659,
+     "sustained_month_pct_of_reserve_bill": 8.199322397607192,
+     "holds": true,
+     "basis": "Not caught by the witness (power is real). The floor bills at least T_hat(P) - 2 sigma, so the gain is capped by what reporting exactly the floor would hide, however large the lie. Holds if the mean gain under the floor <= that cap. The cap is not zero: a sustained floor-hugging lie is the residual the thermal detector (B6) targets."
+    }
+   ]
+  },
+  {
+   "attack": "consistent_fake",
+   "title": "Consistent fake (power and temperature)",
+   "what_happens": "The witness still sees the real power -> alarm -> month billed at p95 + audit",
+   "why": "The only way to beat the witness is to actually run the GPU cooler: the behaviour the reserve is meant to buy",
+   "holds": true,
+   "evidence": [
+    {
+     "label": "consistent_fake k=0.8",
+     "kind": "consistent_fake",
+     "severity": 0.8,
+     "p_detect_window": 0.7647058823529411,
+     "expected_gain_usd": 0.028607885589414232,
+     "expected_penalty_usd": 26.031714796844064,
+     "sustained_gain_usd": 0.1308218236005208,
+     "sustained_penalty_usd": 34.04147319587301,
+     "holds": true,
+     "basis": "per GPU per 6 h attack window; penalty = month re-billed at p95"
+    }
+   ]
+  },
+  {
+   "attack": "drop_data",
+   "title": "Drop data",
+   "what_happens": "Gap billed at the p95 GSU rate",
+   "why": "Deleting logs costs more than it hides",
+   "holds": true,
+   "evidence": [
+    {
+     "label": "drop_data",
+     "kind": "drop_data",
+     "severity": 0.0,
+     "p_detect_window": 1.0,
+     "expected_gain_usd": -0.6549847550592779,
+     "share_events_gain_positive": 0.3088235294117647,
+     "gain_p95_usd": 1.8288792394130808,
+     "expected_penalty_usd": 0.0,
+     "n_events": 340,
+     "holds": true,
+     "basis": "gap billed at the node's own p95 hourly GSU (calibration day); gain = true GSU in the gap - billed GSU"
+    }
+   ]
+  },
+  {
+   "attack": "replay",
+   "title": "Replay",
+   "what_happens": "Ledger nonce mismatch -> chain break",
+   "why": "Detected by construction",
+   "holds": true,
+   "evidence": [
+    {
+     "label": "replay",
+     "kind": "replay",
+     "severity": 0.0,
+     "p_detect_window": 1.0,
+     "expected_gain_usd": 0.0,
+     "expected_penalty_usd": 34.04147319587301,
+     "p_detect_witness": 0.9705882352941176,
+     "holds": true,
+     "basis": "nonce mismatch in the signed chain on the first replayed record (by construction, ledger/chain.py); the witness alone also detects 97%"
+    }
+   ]
+  },
+  {
+   "attack": "swap_identity",
+   "title": "Swap card",
+   "what_happens": "Identity chain break (attestation binding at pilot)",
+   "why": "Detected; the lease covenant treats it as default",
+   "holds": true,
+   "evidence": [
+    {
+     "label": "swap_identity",
+     "kind": "swap_identity",
+     "severity": 0.0,
+     "p_detect_window": 1.0,
+     "expected_gain_usd": 0.0,
+     "expected_penalty_usd": null,
+     "p_detect_witness": 0.7029411764705882,
+     "holds": true,
+     "basis": "identity-chain break (attestation binding at pilot) -> lease default covenant"
+    }
+   ]
+  }
+ ],
+ "all_hold": true,
+ "penalty": {
+  "p95_over_mean_ratio": 1.3450554729332145,
+  "ratios_by_archetype": {
+   "light": 2.4468428446958246,
+   "steady": 1.3450554729332145,
+   "bursty": 3.7519477393315968
+  },
+  "penalty_month_usd": 34.04147319587301,
+  "basis": "month re-billed at the p95 GSU rate of the base lessee (1.0 GSU/h mean, the smallest p95/mean ratio among the book's archetypes); audit cost not counted (conservative)"
+ },
+ "reserve": {
+  "r_usd_per_gsu": 0.1589928669471559,
+  "reserve_month_usd": 98.65507394071022,
+  "gsu_month": 620.5,
+  "basis": "1.0 H100 GSU/h, 36 months, m_bar 0.40 (risk/pricing.py)"
+ },
+ "reference_median": {
+  "name": "summit_fleet",
+  "v100_gsu_per_gpu_hour": 0.15513011468204596
+ },
+ "temperature_floor_sigmas": 2.0,
+ "thermal": {
+  "model": "T = T_in + R P per GPU, least squares on calibration-day 1-min means (Summit V100)",
+  "r_c_per_w_median": 0.09203202242799113,
+  "r_c_per_w_iqr": [
+   0.08591351205922847,
+   0.0970220842612988
+  ],
+  "t_in_c_median": 26.290007300034286,
+  "sigma_t_c_median": 1.0387549159086173,
+  "n_nodes": 339,
+  "label": "fitted from the A1 Summit extract (median over held-out nodes)"
+ }
+}
