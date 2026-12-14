@@ -1,0 +1,126 @@
+{
+ "meta": {
+  "run_id": "dede01e-638cc12c",
+  "git_sha": "dede01eea47213184676d2e684f74d2e3dfa3d47",
+  "created_at": "2026-12-14T07:22:39+00:00",
+  "config_hash": "638cc12c35c93ce0d853b2a5bf7801a05974fc78fd59fe12a7bd305545b0c3e5",
+  "seed": 20261214,
+  "inputs": [
+   "artifacts/archetypes.json",
+   "artifacts/calibration/market.json",
+   "artifacts/calibration/titan_aft.json",
+   "configs/risk_params.yaml",
+   "configs/lessees.yaml"
+  ]
+ },
+ "standalone_tail": {
+  "market": 3301235.4278977606,
+  "condition": 222955.7137056279,
+  "default": 688703.0775727902
+ },
+ "standalone_share": {
+  "market": 0.7836027339284368,
+  "condition": 0.05292221976302703,
+  "default": 0.16347504630853618
+ },
+ "standalone_detail": {
+  "market": {
+   "var99": 3301235.4278977606,
+   "cvar99": 3465277.201147125,
+   "el": 696356.3983867341,
+   "raw": {
+    "el": 719866.0290584594,
+    "var99": 3324745.0585694863,
+    "cvar99": 3488786.8318188507,
+    "el_pct": 4.799106860389729,
+    "var99_pct": 22.164967057129907,
+    "cvar99_pct": 23.25857887879234
+   }
+  },
+  "condition": {
+   "var99": 222955.7137056279,
+   "cvar99": 236710.11488235008,
+   "el": 139315.82977227366,
+   "raw": {
+    "el": 162825.46044399907,
+    "var99": 246465.3443773533,
+    "cvar99": 260219.7455540755,
+    "el_pct": 1.0855030696266603,
+    "var99_pct": 1.643102295849022,
+    "cvar99_pct": 1.7347983036938366
+   }
+  },
+  "default": {
+   "var99": 688703.0775727902,
+   "cvar99": 865384.2062729313,
+   "el": 111894.7095849818,
+   "raw": {
+    "el": 135404.3402567072,
+    "var99": 712212.7082445156,
+    "cvar99": 888893.8369446567,
+    "el_pct": 0.9026956017113812,
+    "var99_pct": 4.7480847216301045,
+    "cvar99_pct": 5.9259589129643775
+   }
+  }
+ },
+ "switch_off": {
+  "market": {
+   "var99": 3320254.6959220683,
+   "cvar99": 3606216.270662915,
+   "el": 635573.7596158828,
+   "without": {
+    "el": 246016.18837628784,
+    "var99": 687143.7436375609,
+    "cvar99": 812238.2978561947,
+    "el_pct": 1.6401079225085857,
+    "var99_pct": 4.5809582909170725,
+    "cvar99_pct": 5.414921985707965
+   }
+  },
+  "condition": {
+   "var99": -32242.720319195185,
+   "cvar99": -39008.22816701885,
+   "el": 65064.28589163069,
+   "without": {
+    "el": 816525.6621005399,
+    "var99": 4039641.1598788244,
+    "cvar99": 4457462.796686129,
+    "el_pct": 5.443504414003599,
+    "var99_pct": 26.93094106585883,
+    "cvar99_pct": 29.716418644574194
+   }
+  },
+  "default": {
+   "var99": 708014.2815381363,
+   "cvar99": 945493.027735034,
+   "el": 81513.0820446416,
+   "without": {
+    "el": 800076.865947529,
+    "var99": 3299384.158021493,
+    "cvar99": 3472961.540784076,
+    "el_pct": 5.333845772983526,
+    "var99_pct": 21.995894386809955,
+    "cvar99_pct": 23.153076938560506
+   }
+  }
+ },
+ "floor_all_off": {
+  "el": 23509.630671725394,
+  "var99": 23509.630671725394,
+  "cvar99": 23509.630671725394,
+  "el_pct": 0.15673087114483597,
+  "var99_pct": 0.15673087114483597,
+  "cvar99_pct": 0.15673087114483597
+ },
+ "full": {
+  "el": 881589.9479921706,
+  "var99": 4007398.439559629,
+  "cvar99": 4418454.56851911,
+  "el_pct": 5.877266319947804,
+  "var99_pct": 26.715989597064194,
+  "cvar99_pct": 29.4563637901274
+ },
+ "unit": "USD of pool loss (VaR99 unless stated)",
+ "method": "Stand-alone: the Monte Carlo re-run with only one source on (market = regime-switching index; condition = lease-level wear dispersion and Bernoulli failure; default = copula defaults), the others off (market at its median path, wear at the archetype mean with expected-value failure, no defaults), minus the run with all three off. Switch-off: full VaR99 minus VaR99 with that source off. Tail measures are not additive; shares are of the stand-alone VaR99 sum."
+}

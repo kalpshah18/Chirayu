@@ -27,7 +27,6 @@ Writes artifacts/archetypes.json. If the reduced Supercloud data is absent
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 from pathlib import Path
 
@@ -165,29 +164,37 @@ def sensitivity(jobs: list[dict], assign: np.ndarray, ids: list[str], n_draws: i
     hot = T >= bound
     logp = np.log(np.clip(P / tdp, 1e-6, None))
 
-    steady = [i for i, a in enumerate(ids) if a.startswith("steady")]
+    steady_i = ids.index("steady") if "steady" in ids else None
     bursty_i = ids.index("bursty") if "bursty" in ids else None
-    base_order = None
+    base = {"ea_c": tat["activation_energy_ev"]["cool_regime"]["value"],
+            "ea_h": tat["activation_energy_ev"]["hot_regime"]["value"],
+            "n": tat["power_exponent_n"]["value"], "w_c": cfg["thermal_cycling"]["weight_w_c"]["value"],
+            "m": cfg["thermal_cycling"]["exponent_m"]["value"], "dtref": cfg["thermal_cycling"]["delta_T_ref_c"]["value"],
+            "t_ref": cfg["reference"]["T_ref_c"]["value"], "p_ref": cfg["reference"]["P_ref_frac_tdp"]["value"]}
+
+    def arch_means(q: dict) -> np.ndarray:
+        ea = np.where(hot, q["ea_h"], q["ea_c"])
+        rate = np.exp((ea / kb) * (1.0 / (q["t_ref"] + 273.15) - inv_t) + q["n"] * (logp - np.log(q["p_ref"])))
+        g = np.bincount(owner, weights=rate * H, minlength=len(jobs))
+        g += np.array([q["w_c"] * np.sum(c * (r / q["dtref"]) ** q["m"]) for r, c in zip(cr, cc, strict=True)])
+        rel = (g / hours) / np.median(g / hours)
+        return np.array([rel[assign == k].mean() for k in range(len(ids))])
+
+    b = arch_means(base)
+    base_order = tuple(np.argsort(b))
+    base_sign = np.sign(b[bursty_i] - b[steady_i]) if steady_i is not None and bursty_i is not None else 0.0
     same_sb, same_full = 0, 0
     for d in range(n_draws):
-        ea = np.where(hot, ea_h[d], ea_c[d])
-        rate = np.exp((ea / kb) * (1.0 / (t_ref[d] + 273.15) - inv_t) + n_exp[d] * (logp - np.log(p_ref[d])))
-        g = np.bincount(owner, weights=rate * H, minlength=len(jobs))
-        g += np.array([w_c[d] * np.sum(c * (r / dtref[d]) ** m_exp[d]) for r, c in zip(cr, cc, strict=True)])
-        gph = g / hours
-        rel = gph / np.median(gph)
-        means = np.array([rel[assign == k].mean() for k in range(len(ids))])
-        order = tuple(np.argsort(means))
-        if d == 0:
-            base_order = order
-        if bursty_i is not None and steady:
-            s_mean = np.mean([means[i] for i in steady]) if len(steady) == 1 else means[steady[0]]
-            same_sb += int(np.sign(means[bursty_i] - s_mean) == np.sign(base_sb))
-        same_full += int(order == base_order)
-        if d == 0:
-            pass
-    return {"n_draws": n_draws, "steady_vs_bursty": same_sb / n_draws,
-            "full_order": same_full / n_draws, "base_order": [ids[i] for i in base_order]}
+        q = {"ea_c": ea_c[d], "ea_h": ea_h[d], "n": n_exp[d], "w_c": w_c[d], "m": m_exp[d], "dtref": dtref[d],
+             "t_ref": t_ref[d], "p_ref": p_ref[d]}
+        mm = arch_means(q)
+        if base_sign:
+            same_sb += int(np.sign(mm[bursty_i] - mm[steady_i]) == base_sign)
+        same_full += int(tuple(np.argsort(mm)) == base_order)
+    return {"n_draws": n_draws, "steady_vs_bursty": same_sb / n_draws if base_sign else None,
+            "base_relation": ("bursty > steady" if base_sign > 0 else "steady > bursty") if base_sign else None,
+            "full_order": same_full / n_draws, "base_order": [ids[i] for i in base_order],
+            "base_means": {ids[i]: float(b[i]) for i in range(len(ids))}}
 
 
 def build(seed: int = SEED, n_draws: int | None = None) -> dict:

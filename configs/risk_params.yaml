@@ -90,18 +90,20 @@ market:
     unit: "per month"
     assumption: true
   vol_ratio_shock:
-    value: 2.0
-    range: [1.5, 3.0]
-    assumption: true
+    value: calibrated
+    artifact: "artifacts/calibration/market.json#params.vol_ratio_shock"
+    source: "risk/calibrate_market.py"
     note: "shock-regime vol = ratio x normal-regime vol"
   drift_normal:
     value: calibrated
     artifact: "artifacts/calibration/market.json#params.drift_normal"
     source: "risk/calibrate_market.py"
   vol_normal:
-    value: calibrated
-    artifact: "artifacts/calibration/market.json#params.vol_normal"
-    source: "risk/calibrate_market.py"
+    value: 0.15
+    range: [0.10, 0.30]
+    unit: "per year"
+    assumption: true
+    note: "normal-regime volatility of the log rental index"
   drift_shock:
     value: calibrated
     artifact: "artifacts/calibration/market.json#params.drift_shock"
@@ -162,6 +164,20 @@ book:
   replay_lease_id:
     value: "L0142"
     source: "PLAN §5 B4: the lease mapped to the live replay device"
+  age_months:
+    value: "uniform"
+    assumption: true
+    note: "months elapsed at the reporting date, uniform on 0..T-1 per lease (a book written evenly over time)"
+  alert_ltv:
+    value: 0.90
+    range: [0.80, 1.00]
+    assumption: true
+    note: "book alert when the senior loan balance exceeds this share of the lease's current mark"
+  alert_wear_ratio:
+    value: 1.25
+    range: [1.10, 1.50]
+    assumption: true
+    note: "book alert when metered GSU/h to date exceeds the rate priced into the lease by this factor"
 
 value_of_data:
   adverse_mix:
