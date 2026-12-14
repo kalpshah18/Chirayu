@@ -1,59 +1,250 @@
-# Risk and pricing engine parameters. See IMPLEMENTATION PLAN.md §6.8.
+# Risk desk parameters (docs/finale/PLAN.md §4.2-§4.4). All money in USD.
+# Leaf format: value, optional range/unit, and source or assumption: true.
 
-discounting:
-  annual_yield: 0.12          # assumption: GIFT IFSC USD lease discount rate
-  term_months_options: [24, 36]
+asset:
+  cost_usd:
+    value: 30000.0
+    unit: "USD per H100-class GPU"
+    source: "USD.AI, carried over from the team's idea document"
+  sku:
+    value: "H100"
+    source: "PLAN §5 C1: default book is H100-class only"
+  b200_cost_usd:
+    value: null
+    unit: "USD"
+    assumption: true
+    note: "no sourced price yet; must be set (with a source) before include_b200 is turned on"
+  include_b200:
+    value: false
+    source: "PLAN §5 C1"
 
-rental_index:
-  # 2-state Markov-switching log rental index with launch jumps (new-GPU-generation shocks).
-  regimes:
-    normal:
-      drift_annual: -0.10     # assumption: secular rental price decay as supply grows
-      vol_annual: 0.15
-    launch_shock:
-      drift_annual: -0.35     # assumption: sharp repricing after a new GPU generation launches
-      vol_annual: 0.35
-  transition:
-    p_stay_normal: 0.95
-    p_stay_shock: 0.70
-  jump_intensity_per_year: 1.0  # assumption: roughly one generation launch per year
+lease:
+  term_months:
+    value: 36
+    range: [24, 36]
+    unit: "months"
+    source: "shortlist lease design"
+  annual_yield:
+    value: 0.12
+    range: [0.10, 0.15]
+    unit: "per year, compounded monthly"
+    assumption: true
+    note: "lessor's target USD yield at GIFT IFSC"
+  utilisation:
+    value: 0.85
+    range: [0.70, 0.95]
+    unit: "fraction of hours"
+    assumption: true
+  hours_per_month:
+    value: 730.0
+    unit: "h"
+    source: "8,760 / 12"
 
-failure:
-  # p_f(g) derived from wear/gsu.py hazard, anchored to configs/wear_params.yaml baseline_hazard_anchors.
-  salvage_fraction_S:
+residual:
+  market_residual_frac:
+    value: 0.40
+    range: [0.10, 0.80]
+    unit: "fraction of cost at end of a 36-month term"
+    source: "lenders' 3-year H100 residual estimates 10-60% (Unicus); Silicon Data Nov 2026 H100 residual estimate $24,180 = ~80% of $30k; base 0.40 is an assumption inside that band"
+  salvage_frac:
+    value: 0.05
+    range: [0.0, 0.10]
+    unit: "fraction of M_T"
+    assumption: true
+    note: "value of a failed card (parts, warranty claims)"
+
+titan_mode:
+  # The shortlist's assumptions, used only by the golden test (PLAN §4.2)
+  healthy_frac_at_T:
+    value: 0.30
+    source: "shortlist (analysis/titan_condition_pricing.py MKT_FRAC_T)"
+  salvage_frac_of_cost:
+    value: 0.05
+    source: "shortlist (analysis/titan_condition_pricing.py SALVAGE_FRAC_T)"
+
+market:
+  # Regime-switching log rental index; calibrated by risk/calibrate_market.py so the
+  # 5th-95th percentile of m_T spans ~0.10-0.70 with median ~0.40 (dispersion of
+  # published residual estimates, not a price history).
+  target_m_T_p05:
     value: 0.10
-    source: "assumption: scrap/component salvage value as a fraction of original cost"
+    source: "low end of the lenders' 10-60% residual range (Unicus)"
+  target_m_T_p50:
+    value: 0.40
+    range: [0.30, 0.50]
+    assumption: true
+    note: "= base market_residual_frac"
+  target_m_T_p95:
+    value: 0.70
+    range: [0.60, 0.80]
+    assumption: true
+    note: "between the lenders' 60% and Silicon Data's ~80% Nov 2026 estimate"
+  p_stay_normal:
+    value: 0.95
+    range: [0.90, 0.98]
+    unit: "per month"
+    assumption: true
+  p_stay_shock:
+    value: 0.70
+    range: [0.50, 0.85]
+    unit: "per month"
+    assumption: true
+  vol_ratio_shock:
+    value: 2.0
+    range: [1.5, 3.0]
+    assumption: true
+    note: "shock-regime vol = ratio x normal-regime vol"
+  drift_normal:
+    value: calibrated
+    artifact: "artifacts/calibration/market.json#params.drift_normal"
+    source: "risk/calibrate_market.py"
+  vol_normal:
+    value: calibrated
+    artifact: "artifacts/calibration/market.json#params.vol_normal"
+    source: "risk/calibrate_market.py"
+  drift_shock:
+    value: calibrated
+    artifact: "artifacts/calibration/market.json#params.drift_shock"
+    source: "risk/calibrate_market.py"
+
+credit:
+  lessee_pd_annual:
+    value: 0.02
+    range: [0.01, 0.05]
+    unit: "per year"
+    assumption: true
+    note: "unrated Indian neocloud"
+  copula_rho:
+    value: 0.30
+    range: [0.10, 0.50]
+    assumption: true
+  repo_cost_frac:
+    value: 0.10
+    range: [0.05, 0.20]
+    unit: "fraction of value at default"
+    assumption: true
+    note: "repossession and remarketing cost"
+  depreciation_shape:
+    value: "geometric"
+    assumption: true
+    note: "market value at month t = K * m_bar^(t/T) * I_t/I_0, used only to value a card at a default date"
 
 monte_carlo:
-  n_leases: 500
-  n_paths: 20000
-  seed: 20261122
-  convergence_tolerance: 0.02   # EL must agree within +/-2% between 20k and 100k paths
-
-tranching:
-  target_exceedance_probabilities:
-    senior: 0.01
-    mezzanine: 0.05
-  note: "Target exceedance probabilities are illustrative; §13 asks mentors what a GIFT banker would find credible."
-
-hedge:
-  instrument: "CME/Silicon Data H100 Rental Index Futures OR ICE/Ornn OCPI"
-  note: "Preliminary: basis estimated from sparse public US index points; report a bootstrap confidence interval."
-
-insurance:
-  loading_theta: 0.20   # assumption: insurer margin over expected residual shortfall
-
-lessee_optimizer:
-  energy_cost_per_kwh_inr: 8.0   # assumption: GIFT City commercial tariff
-  value_per_unit_throughput: 1.0  # normalised; see risk/optimizer.py docstring
-  power_cap_grid_frac_tdp: [0.6, 0.7, 0.8, 0.9, 1.0]
-  source_for_power_temp_curve: "Zhao et al., arXiv 2402.18593 (MIT Supercloud V100 power-capping study)"
+  n_leases:
+    value: 500
+    source: "PLAN §4.3"
+  n_paths:
+    value: 20000
+    source: "PLAN §4.3"
+  seed:
+    value: 20261214
+    source: "fixed seed"
+  convergence_tolerance:
+    value: 0.02
+    source: "PLAN §4.3: EL within +/-2% between 20k and 100k paths"
+  reserve_accounting:
+    value: "excess"
+    assumption: true
+    note: "the reserve offsets wear above the level priced into the rent (see docs/finale/DECISIONS.md, C5)"
 
 book:
-  n_leases: 500
-  n_lessees: 3
-  sku_mix:
-    H100: 0.7
-    B200: 0.3
-  term_months_options: [24, 36]
-  seed: 20261122
+  terms_months:
+    value: [24, 36]
+    source: "PLAN §5 C1"
+  term_weights:
+    value: [0.3, 0.7]
+    range: [[0.0, 1.0], [0.0, 1.0]]
+    assumption: true
+    note: "share of 24- and 36-month leases in the synthetic book"
+  seed:
+    value: 20261122
+    source: "fixed seed"
+  replay_lease_id:
+    value: "L0142"
+    source: "PLAN §5 B4: the lease mapped to the live replay device"
+
+value_of_data:
+  adverse_mix:
+    value: [0.05, 0.25, 0.70]
+    unit: "cool / middle / hot share"
+    source: "shortlist adverse book (analysis/titan_condition_pricing.py)"
+  w_adverse:
+    value: 0.5
+    range: [0.25, 0.75]
+    assumption: true
+    note: "weight a lender without condition data puts on the adverse book"
+  senior_exceedance_pi:
+    value: 0.005
+    range: [0.0025, 0.02]
+    assumption: true
+    note: "illustrative senior target; sensitivity over 0.25%, 0.5%, 1%, 2%"
+  pi_grid:
+    value: [0.0025, 0.005, 0.01, 0.02]
+    source: "PLAN §4.4"
+  spread_senior_bp:
+    value: 225
+    unit: "bp over SOFR"
+    source: "Wing VC, Sep 2026: CoreWeave DDTL 4.0 at SOFR+225 (investment-grade offtake)"
+  spread_sub_bp:
+    value: 550
+    range: [450, 850]
+    unit: "bp over SOFR"
+    source: "Wing VC, Sep 2026: CoreWeave DDTL 5.5 at SOFR+550; DDTL 5.0 at SOFR+450; small neoclouds quoted SOFR+800-900 (850 = midpoint)"
+  spread_sub_grid_bp:
+    value: [450, 550, 850]
+    source: "Wing VC, Sep 2026"
+  w_grid:
+    value: [0.25, 0.5, 0.75]
+    assumption: true
+  programme_usd:
+    value: 1.0e9
+    range: [1.0e8, 5.0e9]
+    assumption: true
+    note: "hypothetical GIFT programme size"
+  fee_usd_per_gpu_month:
+    value: 4.0
+    range: [2.0, 8.0]
+    assumption: true
+    note: "Chirayu fee; = 16 bp/yr of a $30k asset"
+
+insurance:
+  loading_theta:
+    value: 0.20
+    range: [0.10, 0.40]
+    assumption: true
+    note: "insurer margin over expected residual shortfall"
+
+lessee_optimizer:
+  power_cap_grid_frac_tdp:
+    value: [0.6, 0.7, 0.8, 0.9, 1.0]
+    source: "PLAN §5 C8"
+  source_for_power_cap_throughput:
+    value: "Zhao et al., arXiv 2402.18593"
+    source: "MIT Supercloud V100 power-capping study"
+
+tamper:
+  attack_duration_h:
+    value: 6.0
+    source: "PLAN §4.5"
+  calibration_h:
+    value: 24.0
+    source: "PLAN §4.5"
+  min_gap_after_calibration_h:
+    value: 2.0
+    source: "PLAN §4.5"
+  cusum_k:
+    value: 0.5
+    source: "PLAN §4.5"
+  episode_merge_min:
+    value: 30.0
+    source: "PLAN §4.5"
+  target_far_per_1000_node_days:
+    value: 10.0
+    source: "PLAN §4.5"
+  temperature_floor_sigmas:
+    value: 2.0
+    source: "PLAN §4.5 billing temperature floor"
+  load_reference_w:
+    value: 1800.0
+    unit: "W"
+    source: "6 x 300 W (Summit node, PLAN §4.5 load stratum)"

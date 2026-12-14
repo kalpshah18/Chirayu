@@ -118,20 +118,6 @@ def _raw_files(raw_dir: Path, days: list[str]) -> list[Path]:
     return files
 
 
-def _read_day(path: Path):
-    import pyarrow.parquet as pq
-
-    schema = pq.read_schema(path)
-    cols = [c for c in RAW_COLUMNS if c in schema.names]
-    t = pq.read_table(path, columns=cols)
-    df = t.to_pandas()
-    df = df.rename(columns=RENAME)
-    for c in df.columns:
-        if df[c].dtype == np.float64 and c not in ("label", "xid"):
-            df[c] = df[c].astype(np.float32)
-    return df
-
-
 def _coverage(g, min_hours: float, cadence_s: float):
     """Longest contiguous run (gaps <= 5 x cadence) of rows with non-null GPU
     and PSU power, returned as (start, end, hours, non_null_frac)."""
@@ -162,7 +148,33 @@ def reduce(days: list[str], out_dir: Path = OUT_DIR, raw_dir: Path = RAW_DIR,
     tmp_dir = raw_dir / "_by_host"
     tmp_dir.mkdir(parents=True, exist_ok=True)
 
-    # Pass 1: split each day by host into small per-host-day files so memory stays bounded.
+    # Pass 0: a seeded candidate pool of hosts, stratified by cabinet (column letter + row),
+    # large enough that >= n_nodes survive the coverage filter. Each daily file holds every
+    # host (~4,600) in time-ordered row groups, so we stream row groups and keep only the pool.
+    import pyarrow as pa
+    import pyarrow.compute as pc
+    import pyarrow.parquet as pq
+
+    rng0 = np.random.default_rng(seed)
+    first = pq.ParquetFile(files[0])
+    all_hosts = sorted(set(first.read_row_group(0, columns=["hostname"]).column(0).to_pylist()))
+    all_hosts = [h for h in all_hosts if HOST_RE.match(h)]
+    by_cab: dict[str, list[str]] = {}
+    for h in all_hosts:
+        m = HOST_RE.match(h)
+        by_cab.setdefault(m.group(1) + m.group(2), []).append(h)
+    pool_size = min(len(all_hosts), 2 * n_nodes)
+    cabs = sorted(by_cab)
+    per_cab = {c: list(rng0.permutation(by_cab[c])) for c in cabs}
+    pool: list[str] = []
+    while len(pool) < pool_size and any(per_cab[c] for c in cabs):
+        for c in rng0.permutation(cabs):
+            if per_cab[c] and len(pool) < pool_size:
+                pool.append(str(per_cab[c].pop()))
+    print(f"{len(all_hosts)} hosts in the file; candidate pool of {len(pool)} across {len(cabs)} cabinets", flush=True)
+    pool_arr = pa.array(pool)
+
+    # Pass 1: per day, stream row groups, keep the pool, write one small file per host-day.
     hosts_seen: set[str] = set()
     for f in files:
         marker = tmp_dir / f"{f.stem}.done"
@@ -170,16 +182,26 @@ def reduce(days: list[str], out_dir: Path = OUT_DIR, raw_dir: Path = RAW_DIR,
             hosts_seen.update(json.loads(marker.read_text()))
             continue
         t0 = time.time()
-        df = _read_day(f)
-        df = df[df["hostname"].astype(str).str.match(HOST_RE)]
+        pf = pq.ParquetFile(f)
+        cols = [c for c in RAW_COLUMNS if c in pf.schema_arrow.names]
+        parts = []
+        for i in range(pf.metadata.num_row_groups):
+            t = pf.read_row_group(i, columns=cols)
+            parts.append(t.filter(pc.is_in(t.column("hostname"), value_set=pool_arr)))
+        df = pa.concat_tables(parts).to_pandas()
+        del parts
+        df = df.rename(columns=RENAME)
+        for c in df.columns:
+            if df[c].dtype == np.float64 and c not in ("label", "xid"):
+                df[c] = df[c].astype(np.float32)
         day_hosts = []
-        for host, g in df.groupby("hostname", sort=False, observed=True):
+        for host, g in df.groupby("hostname", sort=False):
             g = g.sort_values("timestamp")
             g.to_parquet(tmp_dir / f"{host}__{f.stem}.parquet", index=False)
             day_hosts.append(str(host))
         marker.write_text(json.dumps(day_hosts))
         hosts_seen.update(day_hosts)
-        print(f"split {f.name}: {len(df):,} rows, {len(day_hosts)} hosts, {time.time() - t0:.0f} s", flush=True)
+        print(f"split {f.name}: {len(df):,} pool rows, {len(day_hosts)} hosts, {time.time() - t0:.0f} s", flush=True)
         del df
 
     # Pass 2: per host, concatenate days and measure contiguous coverage.
