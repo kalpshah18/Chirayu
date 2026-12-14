@@ -25,9 +25,19 @@ ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = sorted((ROOT / "tests" / "fixtures" / "summit").glob("sample_*.parquet"))
 
 
-def _tuned_h(default: float = 20.0) -> float:
+def _tuned() -> dict:
     p = ROOT / "artifacts" / "tamper" / "summary.json"
-    return float(json.loads(p.read_text())["h"]) if p.exists() else default
+    if not p.exists():
+        return {"h": 20.0, "sigma_floor_w": 0.0}
+    return json.loads(p.read_text())
+
+
+def _tuned_h() -> float:
+    return float(_tuned()["h"])
+
+
+def _floor() -> float:
+    return float(_tuned().get("sigma_floor_w", 0.0))
 
 
 def _synthetic_minutes(seed=1, days=2):
@@ -61,7 +71,7 @@ def test_episode_counting_merges_alarms_under_30_minutes():
 
 def test_power_spoof_k06_detected_on_synthetic_fixture():
     m = _synthetic_minutes(seed=2)
-    fit = calibrate(m.iloc[:1440], None)
+    fit = calibrate(m.iloc[:1440], None, sigma_floor=_floor())
     assert check_calibration(fit).ok
     attacked, _ = inject(m, AttackSpec("underreport_load", 0.6), 1440 + 300, 1440 + 660)
     z = zscores(fit, attacked)
@@ -73,7 +83,7 @@ def test_power_spoof_k06_detected_on_synthetic_fixture():
 
 def test_clean_synthetic_fixture_has_no_alarms_at_tuned_h():
     m = _synthetic_minutes(seed=3)
-    fit = calibrate(m.iloc[:1440], None)
+    fit = calibrate(m.iloc[:1440], None, sigma_floor=_floor())
     z = zscores(fit, m)
     z[:1440] = np.nan
     _, _, alarm = cusum(z, 0.5, _tuned_h())
@@ -93,8 +103,15 @@ def test_real_summit_sample_calibrates_and_catches_k06():
         m = resample_minutes(pd.read_parquet(path))
         fit = fit_divergence(m.iloc[:1440])
         assert 0.8 <= fit.beta <= 1.5
-        attacked, _ = inject(m, AttackSpec("underreport_load", 0.6), 1440 + 120, 1440 + 480)
+        t = _tuned()
+        gains = (t["fleet_gains"]["beta"], t["fleet_gains"]["gamma"]) if "fleet_gains" in t else None
+        fit = calibrate(m.iloc[:1440], gains, sigma_floor=_floor(), gain_mode=t.get("gain_mode", "own"))
+        # attack the busiest 6 h after calibration: at idle a spoof hides almost no wear (and no watts)
+        load = m["gpu_sum"].rolling(360).mean().to_numpy()
+        end = int(np.nanargmax(load[1560 + 359:])) + 1560 + 360
+        start = end - 360
+        attacked, _ = inject(m, AttackSpec("underreport_load", 0.6), start, end)
         z = zscores(fit, attacked)
         z[:1440] = np.nan
         _, _, alarm = cusum(z, 0.5, _tuned_h())
-        assert alarm[1560:1920].any()
+        assert alarm[start:end].any()
