@@ -1,9 +1,15 @@
-"""Injects synthetic spoofs into real replayed Summit telemetry, so tamper
-detection is evaluated on real fleet data rather than one staged machine
-(IMPLEMENTATION PLAN.md §6.5). Operates on the raw DataFrame a ReplayBackend
-loads, before it is sampled, which is simplest for batch evaluation in
-eval/tamper_eval.py; the same transforms apply equally to the live per-sample
-path for the demo's "inject live" moment.
+"""Attack injection on real replayed Summit telemetry (PLAN §4.5).
+
+Each attack rewrites what the lessee's meter *reports* over [start, end);
+the witness channel (PSU input power) is never touched, because the lessee
+does not control it. Works on any frame with ``gpu{i}_power`` and
+``gpu{i}_core_temp`` columns (raw 10 s or 1-minute means); when a
+``gpu_sum`` column is present (1-minute frames from
+``ledger.divergence.resample_minutes``) it is recomputed.
+
+Start times are chosen by the caller (eval/tamper_eval.py draws them at
+random per node and attack, seeded, >= 2 h after calibration ends) and the
+duration is 6 h.
 """
 from __future__ import annotations
 
@@ -18,85 +24,85 @@ AttackKind = Literal[
 ]
 
 
-@dataclass
+@dataclass(frozen=True)
 class AttackSpec:
     kind: AttackKind
-    severity: float          # k for underreport_load; degrees C for underreport_heat; unused otherwise
-    start_frac: float = 0.3  # fraction into the series where the attack begins
-    duration_frac: float = 0.4
+    severity: float  # k (reported = k x true) for load/fake; degrees C for heat; unused otherwise
 
-
-def _gpu_cols(df: pd.DataFrame, suffix: str) -> list[str]:
-    return [c for c in df.columns if c.startswith("gpu") and c.endswith(suffix)]
-
-
-def inject(df: pd.DataFrame, spec: AttackSpec, rng: np.random.Generator | None = None) -> tuple[pd.DataFrame, np.ndarray]:
-    """Returns (attacked_df, is_attacked) where is_attacked is a boolean mask
-    over rows, for scoring detection delay and false-alarm rate.
-    """
-    rng = rng or np.random.default_rng(0)
-    df = df.copy()
-    n = len(df)
-    start = int(n * spec.start_frac)
-    end = min(n, int(n * (spec.start_frac + spec.duration_frac)))
-    mask = np.zeros(n, dtype=bool)
-    mask[start:end] = True
-
-    power_cols = _gpu_cols(df, "_power")
-    temp_cols = _gpu_cols(df, "_core_temp")
-
-    if spec.kind == "underreport_load":
-        for c in power_cols:
-            df.loc[mask, c] = df.loc[mask, c] * spec.severity
-
-    elif spec.kind == "underreport_heat":
-        for c in temp_cols:
-            df.loc[mask, c] = df.loc[mask, c] - spec.severity
-
-    elif spec.kind == "consistent_fake":
-        # Scale power down, and shift temperature to roughly what the fitted
-        # power->temperature model (ledger/thermal.py) would predict for that
-        # lower power — the hardest case, since it fools a naive rule that
-        # only checks "power dropped, temperature didn't".
-        k = spec.severity if spec.severity else 0.8
-        approx_slope_c_per_w = 15.8 / 62.0  # Summit's reported spread (§2.2), used as a rough scale
-        for pc, tc in zip(power_cols, temp_cols):
-            delta_p = df.loc[mask, pc] * (1 - k)
-            df.loc[mask, pc] = df.loc[mask, pc] * k
-            df.loc[mask, tc] = df.loc[mask, tc] - delta_p * approx_slope_c_per_w
-
-    elif spec.kind == "drop_data":
-        for c in power_cols + temp_cols:
-            df.loc[mask, c] = np.nan
-
-    elif spec.kind == "replay":
-        replay_len = end - start
-        src_start = max(0, start - replay_len)
-        for c in power_cols + temp_cols:
-            df.loc[start:end - 1, c] = df.loc[src_start:src_start + replay_len - 1, c].to_numpy()
-
-    elif spec.kind == "swap_identity":
-        # Splice in another node's values (here: a shuffled slice of this
-        # file) under the same device id — identity continuity is what
-        # breaks, which ledger/verify.py's chain check catches independent
-        # of the physical-plausibility detectors.
-        shuffled_idx = rng.permutation(np.arange(start, end))
-        for c in power_cols + temp_cols:
-            df.loc[start:end - 1, c] = df.loc[shuffled_idx, c].to_numpy()
-
-    else:
-        raise ValueError(f"unknown attack kind: {spec.kind}")
-
-    return df, mask
+    @property
+    def label(self) -> str:
+        if self.kind in ("underreport_load", "consistent_fake"):
+            return f"{self.kind} k={self.severity:g}"
+        if self.kind == "underreport_heat":
+            return f"{self.kind} -{self.severity:g}C"
+        return self.kind
 
 
 ATTACK_GRID: list[AttackSpec] = [
-    AttackSpec("underreport_load", k) for k in (0.9, 0.8, 0.6)
-] + [
-    AttackSpec("underreport_heat", d) for d in (3.0, 5.0, 10.0)
-] + [
+    *(AttackSpec("underreport_load", k) for k in (0.9, 0.8, 0.6)),
+    *(AttackSpec("underreport_heat", d) for d in (3.0, 5.0, 10.0)),
     AttackSpec("consistent_fake", 0.8),
-    AttackSpec("drop_data", 0.0, duration_frac=0.1),
-    AttackSpec("replay", 0.0, duration_frac=0.1),
-    AttackSpec("swap_identity", 0.0, duration_frac=0.1),
+    AttackSpec("drop_data", 0.0),
+    AttackSpec("replay", 0.0),
+    AttackSpec("swap_identity", 0.0),
 ]
+
+
+def gpu_cols(df: pd.DataFrame, suffix: str) -> list[str]:
+    return sorted(c for c in df.columns if c.startswith("gpu") and c.endswith(suffix) and c[3:-len(suffix)].isdigit())
+
+
+def inject(df: pd.DataFrame, spec: AttackSpec, start: int, end: int, rng: np.random.Generator | None = None,
+           thermal_slope_c_per_w: dict[str, float] | None = None,
+           donor: pd.DataFrame | None = None) -> tuple[pd.DataFrame, np.ndarray]:
+    """Returns (attacked copy, mask of attacked rows).
+
+    ``thermal_slope_c_per_w`` maps a power column to the steady-state dT/dP of that GPU
+    (fitted on calibration data); ``consistent_fake`` lowers temperature by that slope
+    times the hidden power, the attacker's best attempt at a self-consistent lie.
+    ``donor`` is another device's frame for ``swap_identity`` (default: a shuffle of this one).
+    """
+    rng = rng or np.random.default_rng(0)
+    out = df.copy()
+    n = len(out)
+    start, end = max(0, int(start)), min(n, int(end))
+    mask = np.zeros(n, dtype=bool)
+    mask[start:end] = True
+    pcols, tcols = gpu_cols(out, "_power"), gpu_cols(out, "_core_temp")
+    sl = slice(start, end)
+
+    if spec.kind == "underreport_load":
+        for c in pcols:
+            out.iloc[sl, out.columns.get_loc(c)] = out[c].to_numpy()[sl] * spec.severity
+    elif spec.kind == "underreport_heat":
+        for c in tcols:
+            out.iloc[sl, out.columns.get_loc(c)] = out[c].to_numpy()[sl] - spec.severity
+    elif spec.kind == "consistent_fake":
+        k = spec.severity
+        for pc, tc in zip(pcols, tcols, strict=True):
+            p = out[pc].to_numpy()[sl]
+            slope = (thermal_slope_c_per_w or {}).get(pc, 15.8 / 62.0)
+            out.iloc[sl, out.columns.get_loc(pc)] = p * k
+            out.iloc[sl, out.columns.get_loc(tc)] = out[tc].to_numpy()[sl] - slope * p * (1 - k)
+    elif spec.kind == "drop_data":
+        for c in pcols + tcols:
+            out.iloc[sl, out.columns.get_loc(c)] = np.nan
+    elif spec.kind == "replay":
+        length = end - start
+        src = max(0, start - length)
+        for c in pcols + tcols:
+            vals = out[c].to_numpy()
+            out.iloc[sl, out.columns.get_loc(c)] = vals[src:src + length][: length]
+    elif spec.kind == "swap_identity":
+        for c in pcols + tcols:
+            if donor is not None and c in donor:
+                vals = donor[c].to_numpy()[sl]
+            else:
+                vals = out[c].to_numpy()[rng.permutation(np.arange(start, end))]
+            out.iloc[sl, out.columns.get_loc(c)] = vals
+    else:
+        raise ValueError(f"unknown attack kind: {spec.kind}")
+
+    if "gpu_sum" in out.columns:
+        out["gpu_sum"] = out[pcols].sum(axis=1, min_count=len(pcols))
+    return out, mask

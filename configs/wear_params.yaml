@@ -23,6 +23,10 @@ tdp_w:
     value: 300.0
     unit: "W"
     source: "NVIDIA V100 SXM2 datasheet (Summit's GPUs); PLAN §4.6"
+  V100_PCIe:
+    value: 250.0
+    unit: "W"
+    source: "NVIDIA V100 PCIe 32 GB datasheet; MIT Supercloud traces report power_limit_W = 250 where the column is present (cards show 32,510 MiB free)"
   H100:
     value: 700.0
     unit: "W"

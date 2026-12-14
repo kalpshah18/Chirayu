@@ -1,0 +1,60 @@
+{
+ "meta": {
+  "run_id": "8f76e5c-9bd4693d",
+  "git_sha": "8f76e5c29517261cbcdacb8c09ad4f71023771c7",
+  "created_at": "2026-12-14T06:52:18+00:00",
+  "config_hash": "9bd4693dd2940d32376ae236fd5ecc6d9fb8ca64caa2e33b98fcc550bf8ad0c9",
+  "seed": null,
+  "inputs": [
+   "data\\reduced\\summit\\split.json"
+  ]
+ },
+ "n_nodes": 400,
+ "n_tuning": 60,
+ "n_heldout": 340,
+ "median_hours_per_node": 95.99722222222222,
+ "min_hours_per_node": 95.99722222222222,
+ "median_cadence_s": 10.0,
+ "rows": 13823997,
+ "pct_rows_node_state_not_normal": 0.0,
+ "date_range": [
+  "2020-08-09 00:00:00",
+  "2020-08-12 23:59:50"
+ ],
+ "days": [
+  "20200809",
+  "20200810",
+  "20200811",
+  "20200812"
+ ],
+ "null_rate_by_column": {
+  "allocation_id": 0.0,
+  "cpu0_power": 2.459597494619066e-06,
+  "cpu1_power": 2.459597494619066e-06,
+  "gpu0_core_temp": 2.459597494619066e-06,
+  "gpu0_mem_temp": 3.978759606413224e-06,
+  "gpu0_power": 2.459597494619066e-06,
+  "gpu1_core_temp": 2.459597494619066e-06,
+  "gpu1_mem_temp": 4.195783961408995e-06,
+  "gpu1_power": 2.3872553451891227e-06,
+  "gpu2_core_temp": 2.459597494619066e-06,
+  "gpu2_mem_temp": 4.412808316404766e-06,
+  "gpu2_power": 2.459597494619066e-06,
+  "gpu3_core_temp": 2.459597494619066e-06,
+  "gpu3_mem_temp": 4.557488428676534e-06,
+  "gpu3_power": 2.459597494619066e-06,
+  "gpu4_core_temp": 2.459597494619066e-06,
+  "gpu4_mem_temp": 4.846854933102249e-06,
+  "gpu4_power": 2.459597494619066e-06,
+  "gpu5_core_temp": 2.459597494619066e-06,
+  "gpu5_mem_temp": 4.991535045374015e-06,
+  "gpu5_power": 2.459597494619066e-06,
+  "hostname": 0.0,
+  "label": 0.0,
+  "node_state": 0.0,
+  "ps0_input_power": 0.0,
+  "ps1_input_power": 0.0,
+  "timestamp": 0.0,
+  "xid": 0.0
+ }
+}
