@@ -133,7 +133,7 @@ export default function Price() {
             Power cap
             <input type="range" min={0} max={caps.length - 1} step={1} value={caps.indexOf(cap)}
               onChange={(e) => setCap(caps[Number(e.target.value)])} className="w-48" />
-            <span className="w-16">{(100 * cap).toFixed(0)}% TDP</span>
+            <span className="w-28 whitespace-nowrap">{(100 * cap).toFixed(0)}% TDP</span>
           </label>
         )}
         <span className="text-base text-muted">flat rent (pool prior, no reserve): <Num src="pricer.json grid flat">{usd(flat, 2)}</Num></span>

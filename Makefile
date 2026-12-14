@@ -7,11 +7,11 @@ CHIRAYU_RUN_ID ?= $(shell $(PY) -c "from tools.artifacts import run_id; print(ru
 export CHIRAYU_RUN_ID
 
 .PHONY: finale test demo e2e data-check titan-aft archetypes pricer calibrate-market montecarlo \
-        value-of-data tamper thermal powercap market params figures web
+        value-of-data tamper thermal powercap market params figures claims check onepager record web
 
 # pricer runs after tamper/thermal/powercap: its cap dimension needs powercap.json, which uses the B6 thermal lag
 finale: data-check titan-aft archetypes calibrate-market montecarlo value-of-data tamper thermal powercap \
-        pricer market params figures
+        pricer market params figures claims
 	$(PY) -m tools.run_meta
 
 data-check:
@@ -20,6 +20,7 @@ data-check:
 
 titan-aft:
 	$(PY) -m analysis.titan_aft
+	$(PY) -m analysis.titan_condition_pricing
 
 archetypes:
 	$(PY) -m wear.archetypes
@@ -56,8 +57,25 @@ params:
 figures:
 	$(PY) -m tools.figures
 
+# D3: rewrite docs/finale/claims.md from artifacts; `git diff docs/finale/claims.md` shows any drift
+claims:
+	$(PY) -m tools.claims
+
+# claims ledger current + no banned claims in README, deck, script, Q&A, one-pager
+check:
+	$(PY) -m tools.claims --check
+
+# F4 one-pager (needs Node + Playwright's Chromium in web/)
+onepager:
+	$(PY) -m tools.onepager
+
+# F3 backup recordings and full-screen captures (needs web/dist)
+record: web
+	cd web && npx playwright test -c playwright.record.config.ts
+
 test:
 	$(PY) -m pytest -q
+	$(PY) -m ruff check .
 
 web:
 	cd web && npm install --no-audit --no-fund && npm run build

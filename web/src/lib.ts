@@ -43,7 +43,7 @@ export const COLORS = {
   cool: "#2b6cb0",
   hot: "#c53030",
   mid: "#b7791f",
-  heavy: "#975a16",
+  heavy: "#6b46c1",
   flat: "#718096",
   witness: "#dd6b20",
   light: "#cbd5e0",

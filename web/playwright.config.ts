@@ -6,6 +6,7 @@ const PORT = 8010;
 
 export default defineConfig({
   testDir: "./e2e",
+  testIgnore: /record\.spec\.ts/,
   timeout: 90_000,
   retries: 0,
   workers: 1,

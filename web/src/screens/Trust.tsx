@@ -160,10 +160,10 @@ function Fleet() {
             {s.by_attack.map((a: Any) => (
               <tr key={a.label} className="border-b border-line/60">
                 <td className="py-1">{PLAIN[a.label] ?? a.label}</td>
-                <td className="text-right"><Num src={`summary.json by_attack[${a.label}].det_10m`}>{frac(a.det_10m, 0)}</Num></td>
-                <td className="text-right"><Num src={`summary.json by_attack[${a.label}].det_1h`}>{frac(a.det_1h, 0)}</Num></td>
-                <td className="text-right font-semibold"><Num src={`summary.json by_attack[${a.label}].det_window (${a.n_events} events)`}>{frac(a.det_window, 0)}</Num></td>
-                <td className="text-right">{a.det_window > 0.05 ? `${num(a.median_delay_min, 0)} min` : "—"}</td>
+                <td className="pl-3 text-right"><Num src={`summary.json by_attack[${a.label}].det_10m`}>{frac(a.det_10m, 0)}</Num></td>
+                <td className="pl-3 text-right"><Num src={`summary.json by_attack[${a.label}].det_1h`}>{frac(a.det_1h, 0)}</Num></td>
+                <td className="pl-3 text-right font-semibold"><Num src={`summary.json by_attack[${a.label}].det_window (${a.n_events} events)`}>{frac(a.det_window, 0)}</Num></td>
+                <td className="pl-3 text-right">{a.det_window > 0.05 ? `${num(a.median_delay_min, 0)} min` : "—"}</td>
                 <td className="pl-4 text-muted">{a.kind === "underreport_heat" ? "billing temperature floor" : a.detected_by.split(";")[0]}</td>
               </tr>
             ))}
