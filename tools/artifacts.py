@@ -65,7 +65,7 @@ def meta(seed: int | None, inputs: list[str]) -> dict:
         "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "config_hash": config_hash(),
         "seed": seed,
-        "inputs": inputs,
+        "inputs": [str(x).replace("\\", "/") for x in inputs],
     }
 
 

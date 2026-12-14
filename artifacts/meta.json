@@ -1,0 +1,222 @@
+{
+ "meta": {
+  "run_id": "a948d47-823edbb3",
+  "git_sha": "a948d47824b3410fa312d007fbf2c79c0d20f9d0",
+  "created_at": "2026-12-14T07:37:21+00:00",
+  "config_hash": "823edbb36b842cd6e23c85bb7270b339abf43c0b8b6e4799b5190c7493a21e32",
+  "seed": null,
+  "inputs": [
+   "artifacts/**/*.json"
+  ]
+ },
+ "run_id": "a948d47-823edbb3",
+ "git_sha": "a948d47824b3410fa312d007fbf2c79c0d20f9d0",
+ "config_hash": "823edbb36b842cd6e23c85bb7270b339abf43c0b8b6e4799b5190c7493a21e32",
+ "n_artifacts": 14,
+ "artifacts": [
+  {
+   "artifact": "archetypes.json",
+   "run_id": "dede01e-cc9b8409",
+   "created_at": "2026-12-14T07:08:48+00:00",
+   "config_hash": "cc9b8409ace07e15a69e6f0072b367a3c8af16635ad9ce8b0005501f23d88c31",
+   "seed": 20261214,
+   "this_run": false,
+   "inputs": [
+    "data/reduced/supercloud/index.csv"
+   ]
+  },
+  {
+   "artifact": "book.json",
+   "run_id": "dede01e-638cc12c",
+   "created_at": "2026-12-14T07:22:39+00:00",
+   "config_hash": "638cc12c35c93ce0d853b2a5bf7801a05974fc78fd59fe12a7bd305545b0c3e5",
+   "seed": 20261214,
+   "this_run": false,
+   "inputs": [
+    "artifacts/archetypes.json",
+    "artifacts/calibration/market.json",
+    "artifacts/calibration/titan_aft.json",
+    "configs/risk_params.yaml",
+    "configs/lessees.yaml"
+   ]
+  },
+  {
+   "artifact": "calibration/market.json",
+   "run_id": "dede01e-b0f56320",
+   "created_at": "2026-12-14T07:15:04+00:00",
+   "config_hash": "b0f56320ef3017b831a7ac609b8fce01ff988d6f3f98532a1c52cc5ae71da26e",
+   "seed": 20261214,
+   "this_run": false,
+   "inputs": [
+    "configs/risk_params.yaml#market"
+   ]
+  },
+  {
+   "artifact": "calibration/thermal.json",
+   "run_id": "44b8e4b-823edbb3",
+   "created_at": "2026-12-14T07:35:02+00:00",
+   "config_hash": "823edbb36b842cd6e23c85bb7270b339abf43c0b8b6e4799b5190c7493a21e32",
+   "seed": null,
+   "this_run": false,
+   "inputs": [
+    "data/reduced/summit (held-out nodes)",
+    "artifacts/tamper/thermal_per_node.parquet"
+   ]
+  },
+  {
+   "artifact": "calibration/titan_aft.json",
+   "run_id": "0fe6606-c0cc4eb6",
+   "created_at": "2026-12-14T06:50:22+00:00",
+   "config_hash": "c0cc4eb676f813a9d87be323c5cf48e740d4687aeb1354e23a9b6a8f59e3875d",
+   "seed": null,
+   "this_run": false,
+   "inputs": [
+    "data/public/titan/gc_summary_loc.csv"
+   ]
+  },
+  {
+   "artifact": "data/summit_check.json",
+   "run_id": "8f76e5c-9bd4693d",
+   "created_at": "2026-12-14T06:52:18+00:00",
+   "config_hash": "9bd4693dd2940d32376ae236fd5ecc6d9fb8ca64caa2e33b98fcc550bf8ad0c9",
+   "seed": null,
+   "this_run": false,
+   "inputs": [
+    "data\\reduced\\summit\\split.json"
+   ]
+  },
+  {
+   "artifact": "data/supercloud_check.json",
+   "run_id": "a948d47-823edbb3",
+   "created_at": "2026-12-14T07:36:26+00:00",
+   "config_hash": "823edbb36b842cd6e23c85bb7270b339abf43c0b8b6e4799b5190c7493a21e32",
+   "seed": null,
+   "this_run": true,
+   "inputs": [
+    "data\\reduced\\supercloud\\index.csv"
+   ]
+  },
+  {
+   "artifact": "loss_attribution.json",
+   "run_id": "dede01e-638cc12c",
+   "created_at": "2026-12-14T07:22:39+00:00",
+   "config_hash": "638cc12c35c93ce0d853b2a5bf7801a05974fc78fd59fe12a7bd305545b0c3e5",
+   "seed": 20261214,
+   "this_run": false,
+   "inputs": [
+    "artifacts/archetypes.json",
+    "artifacts/calibration/market.json",
+    "artifacts/calibration/titan_aft.json",
+    "configs/risk_params.yaml",
+    "configs/lessees.yaml"
+   ]
+  },
+  {
+   "artifact": "pricer.json",
+   "run_id": "dede01e-638cc12c",
+   "created_at": "2026-12-14T07:25:29+00:00",
+   "config_hash": "638cc12c35c93ce0d853b2a5bf7801a05974fc78fd59fe12a7bd305545b0c3e5",
+   "seed": null,
+   "this_run": false,
+   "inputs": [
+    "artifacts/archetypes.json",
+    "artifacts/calibration/titan_aft.json",
+    "configs/risk_params.yaml",
+    "configs/wear_params.yaml",
+    "configs/lessees.yaml"
+   ]
+  },
+  {
+   "artifact": "structuring.json",
+   "run_id": "82df0b6-823edbb3",
+   "created_at": "2026-12-14T07:29:01+00:00",
+   "config_hash": "823edbb36b842cd6e23c85bb7270b339abf43c0b8b6e4799b5190c7493a21e32",
+   "seed": 20261214,
+   "this_run": false,
+   "inputs": [
+    "artifacts/archetypes.json",
+    "artifacts/calibration/market.json",
+    "artifacts/calibration/titan_aft.json",
+    "configs/risk_params.yaml",
+    "configs/lessees.yaml"
+   ]
+  },
+  {
+   "artifact": "tamper/economics.json",
+   "run_id": "44b8e4b-823edbb3",
+   "created_at": "2026-12-14T07:35:01+00:00",
+   "config_hash": "823edbb36b842cd6e23c85bb7270b339abf43c0b8b6e4799b5190c7493a21e32",
+   "seed": null,
+   "this_run": false,
+   "inputs": [
+    "artifacts/tamper/per_event.parquet",
+    "artifacts/tamper/summary.json",
+    "artifacts/archetypes.json",
+    "configs/risk_params.yaml"
+   ]
+  },
+  {
+   "artifact": "tamper/roc.json",
+   "run_id": "8f76e5c-cc9b8409",
+   "created_at": "2026-12-14T07:04:51+00:00",
+   "config_hash": "cc9b8409ace07e15a69e6f0072b367a3c8af16635ad9ce8b0005501f23d88c31",
+   "seed": 20261214,
+   "this_run": false,
+   "inputs": [
+    "data\\reduced\\summit\\split.json"
+   ]
+  },
+  {
+   "artifact": "tamper/rules.json",
+   "run_id": "44b8e4b-823edbb3",
+   "created_at": "2026-12-14T07:35:02+00:00",
+   "config_hash": "823edbb36b842cd6e23c85bb7270b339abf43c0b8b6e4799b5190c7493a21e32",
+   "seed": null,
+   "this_run": false,
+   "inputs": [
+    "artifacts/tamper/economics.json",
+    "artifacts/tamper/summary.json",
+    "artifacts/tamper/rules_per_event.parquet",
+    "artifacts/archetypes.json"
+   ]
+  },
+  {
+   "artifact": "tamper/summary.json",
+   "run_id": "8f76e5c-cc9b8409",
+   "created_at": "2026-12-14T07:04:51+00:00",
+   "config_hash": "cc9b8409ace07e15a69e6f0072b367a3c8af16635ad9ce8b0005501f23d88c31",
+   "seed": 20261214,
+   "this_run": false,
+   "inputs": [
+    "data\\reduced\\summit\\split.json"
+   ]
+  }
+ ],
+ "reused_from_earlier_runs": [
+  "archetypes.json",
+  "book.json",
+  "calibration/market.json",
+  "calibration/thermal.json",
+  "calibration/titan_aft.json",
+  "data/summit_check.json",
+  "loss_attribution.json",
+  "pricer.json",
+  "structuring.json",
+  "tamper/economics.json",
+  "tamper/roc.json",
+  "tamper/rules.json",
+  "tamper/summary.json"
+ ],
+ "config_hash_mismatch": [
+  "archetypes.json",
+  "book.json",
+  "calibration/market.json",
+  "calibration/titan_aft.json",
+  "data/summit_check.json",
+  "loss_attribution.json",
+  "pricer.json",
+  "tamper/roc.json",
+  "tamper/summary.json"
+ ],
+ "missing_meta": []
+}

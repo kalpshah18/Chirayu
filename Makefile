@@ -2,6 +2,9 @@
 # On Windows run GNU Make as `mingw32-make <target>`; recipes only call python and npm.
 PY ?= python
 FORCE ?= 0
+# one run id shared by every step of a `make finale` run (tools/artifacts.py run_id)
+CHIRAYU_RUN_ID ?= $(shell $(PY) -c "from tools.artifacts import run_id; print(run_id())")
+export CHIRAYU_RUN_ID
 
 .PHONY: finale test demo data-check titan-aft archetypes pricer calibrate-market montecarlo \
         value-of-data tamper params figures web

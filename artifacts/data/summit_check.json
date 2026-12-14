@@ -1,12 +1,12 @@
 {
  "meta": {
-  "run_id": "8f76e5c-9bd4693d",
-  "git_sha": "8f76e5c29517261cbcdacb8c09ad4f71023771c7",
-  "created_at": "2026-12-14T06:52:18+00:00",
-  "config_hash": "9bd4693dd2940d32376ae236fd5ecc6d9fb8ca64caa2e33b98fcc550bf8ad0c9",
+  "run_id": "a948d47-823edbb3",
+  "git_sha": "a948d47824b3410fa312d007fbf2c79c0d20f9d0",
+  "created_at": "2026-12-14T07:37:34+00:00",
+  "config_hash": "823edbb36b842cd6e23c85bb7270b339abf43c0b8b6e4799b5190c7493a21e32",
   "seed": null,
   "inputs": [
-   "data\\reduced\\summit\\split.json"
+   "data/reduced/summit/split.json"
   ]
  },
  "n_nodes": 400,
