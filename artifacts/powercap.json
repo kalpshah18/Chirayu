@@ -1,0 +1,121 @@
+{
+ "meta": {
+  "run_id": "70a8893-15c7f924",
+  "git_sha": "70a88936ecec39e805f93b8762b6a71653e2d8ef",
+  "created_at": "2026-12-14T08:05:24+00:00",
+  "config_hash": "15c7f924d521889c81a5c1a6262a0cbedaeb6b27feaa5d7a938fd175a203e1ca",
+  "seed": null,
+  "inputs": [
+   "data/reduced/supercloud/index.csv",
+   "data/reduced/summit",
+   "artifacts/archetypes.json",
+   "artifacts/archetype_jobs_summary.csv",
+   "artifacts/tamper/thermal.json",
+   "configs/wear_params.yaml"
+  ]
+ },
+ "thermal_model": {
+  "form": "T = T_in + R P, temperature follows a capped power cut through a first-order lag",
+  "tau_min": 3.0,
+  "tau_source": "artifacts/tamper/thermal.json median_tau_min (Summit, B6 fit)",
+  "r_c_per_w": 0.09366498824989594,
+  "p10": 0.08850223133745766,
+  "p90": 0.09806147895154677,
+  "n_nodes": 399,
+  "source": "A1 Summit data (OLCF, CC BY 4.0), data/reduced/summit/*.parquet",
+  "method": "per GPU OLS of hourly-mean core temperature on hourly-mean power (GPUs with >= 12 h and a >= 30 W spread); median over GPUs, then over nodes",
+  "label": "R fitted on Summit (liquid-cooled V100 SXM2); applied to the Supercloud V100 PCIe traces as is. Air-cooled cards have a larger R, so the GSU saving is understated"
+ },
+ "levels": {
+  "0.6": {
+   "cap_frac_tdp": 0.6,
+   "cap_w_v100": 150.0,
+   "gsu_h": {
+    "light": 0.3894047463150217,
+    "steady": 0.7032287305665225,
+    "steady_heavy": 0.6089610148950779,
+    "bursty": 3.3872031132755582
+   },
+   "gsu_h_change_pct": {
+    "light": -6.036447844470305,
+    "steady": -28.42051737087794,
+    "steady_heavy": -48.42991646308224,
+    "bursty": -8.401406723873805
+   },
+   "throughput_penalty": 0.078,
+   "throughput_source": "McDonald et al., cited in Zhao et al. 2024 (arXiv 2402.18593) Sec. II: BERT at 150 W or 60% of peak power needs 8.5% more compute time; 1 - 1/1.085",
+   "throughput_assumption": false
+  },
+  "0.7": {
+   "cap_frac_tdp": 0.7,
+   "cap_w_v100": 175.0,
+   "gsu_h": {
+    "light": 0.413409081156296,
+    "steady": 0.8620574758783617,
+    "steady_heavy": 0.8182108849593697,
+    "bursty": 3.5257232672015753
+   },
+   "gsu_h_change_pct": {
+    "light": -0.2441903279371327,
+    "steady": -12.253829461390431,
+    "steady_heavy": -30.709515624017094,
+    "bursty": -4.65546920088139
+   },
+   "throughput_penalty": 0.064,
+   "throughput_source": "assumption: not reported; linear between the 60% and 80% values",
+   "throughput_assumption": true
+  },
+  "0.8": {
+   "cap_frac_tdp": 0.8,
+   "cap_w_v100": 200.0,
+   "gsu_h": {
+    "light": 0.41442447626377577,
+    "steady": 0.9619670018440863,
+    "steady_heavy": 1.0502967466180515,
+    "bursty": 3.646848061263732
+   },
+   "gsu_h_change_pct": {
+    "light": 0.0008249987711872464,
+    "steady": -2.0843470902902506,
+    "steady_heavy": -11.055240587152992,
+    "bursty": -1.3799464831944386
+   },
+   "throughput_penalty": 0.05,
+   "throughput_source": "Zhao et al. 2024 (arXiv 2402.18593) Sec. IV-E1, Fig. 5: 200 W cap on 250 W V100s, training speed impact < 5% (upper bound used)",
+   "throughput_assumption": false
+  },
+  "0.9": {
+   "cap_frac_tdp": 0.9,
+   "cap_w_v100": 225.0,
+   "gsu_h": {
+    "light": 0.41442105649258143,
+    "steady": 0.9804451584231566,
+    "steady_heavy": 1.1756739359270425,
+    "bursty": 3.6939067165796327
+   },
+   "gsu_h_change_pct": {
+    "light": -1.9365911096969057e-07,
+    "steady": -0.20351254758859127,
+    "steady_heavy": -0.4376280173193692,
+    "bursty": -0.10736066998817684
+   },
+   "throughput_penalty": 0.025,
+   "throughput_source": "assumption: not reported; linear between 80% (5%) and uncapped (0%)",
+   "throughput_assumption": true
+  }
+ },
+ "uncapped_gsu_h": {
+  "light": 0.41442105729514556,
+  "steady": 0.9824445563684675,
+  "steady_heavy": 1.1808416297389508,
+  "bursty": 3.697876781867983
+ },
+ "method": "P' = min(P, c TDP), T' = T - R lag_tau(P - P') on 1 s samples; GSU/h recomputed per job (wear/gsu.py), bridged to H100 with the uncapped median job (archetypes.json bridge); archetype = mean over its jobs",
+ "source_throughput": "Zhao et al. 2024, Sustainable Supercomputing for AI: GPU Power Capping at HPC Scale (arXiv 2402.18593)",
+ "n_jobs": 400,
+ "reproduction": {
+  "max_rel_diff": 0.06639785508773788,
+  "median_rel_diff": 0.0,
+  "note": "uncapped GSU/h recomputed here vs archetype_jobs_summary.csv; a few jobs have duplicate timestamps whose sort order changes rainflow counts, so each job's cap effect is taken as a ratio on one sorted trace"
+ }
+}

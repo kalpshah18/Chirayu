@@ -99,8 +99,12 @@ export default function Price() {
       <div className="rounded-xl bg-white p-5 text-[32px] font-semibold leading-snug shadow-sm ring-1 ring-line" data-testid="price-headline">
         <span style={{ color: archColor(cool.archetype) }}>{archById[cool.archetype].name}</span> saves{" "}
         <Num src={`pricer.json grid diff_term (${cool.archetype}, ${term} months)`}>{usd(Math.max(cool.diff_term, 0))}</Num> over {term} months;{" "}
-        <span style={{ color: archColor(hot.archetype) }}>{archById[hot.archetype].name}</span> pays{" "}
-        <Num src={`pricer.json grid −diff_term (${hot.archetype}, ${term} months)`}>{usd(Math.max(-hot.diff_term, 0))}</Num> more; lessor still earns{" "}
+        <span style={{ color: archColor(hot.archetype) }}>{archById[hot.archetype].name}</span>{" "}
+        {hot.diff_term < 0 ? (
+          <>pays <Num src={`pricer.json grid −diff_term (${hot.archetype}, ${term} months)`}>{usd(-hot.diff_term)}</Num> more</>
+        ) : (
+          <>saves <Num src={`pricer.json grid diff_term (${hot.archetype}, ${term} months)`}>{usd(hot.diff_term)}</Num></>
+        )}; lessor still earns{" "}
         <Num src="configs/risk_params.yaml lease.annual_yield (assumption)">{(100 * y).toFixed(0)}%</Num>.
       </div>
       <div className="flex flex-wrap items-center gap-6 text-lg">
@@ -135,8 +139,22 @@ export default function Price() {
         <span className="text-base text-muted">flat rent (pool prior, no reserve): <Num src="pricer.json grid flat">{usd(flat, 2)}</Num></span>
       </div>
       {cap < 1 && pricer.power_cap && (
-        <div className="text-lg" data-testid="cap-line">
-          {pricer.power_cap.text_by_cap?.[String(cap)] ?? ""}
+        <div className="flex flex-col gap-1 rounded-xl bg-white px-5 py-3 text-lg ring-1 ring-line" data-testid="cap-line">
+          {[left, right].map((a) => {
+            const l0 = pricer.grid.find((g: Any) => g.archetype === a && g.term === term && Math.abs(g.m_bar - mBar) < 1e-9 && g.cap === 1);
+            const lc = a === left ? rows.l : rows.r;
+            const d = lc.reserve_m - l0.reserve_m;
+            const lv = pricer.power_cap.levels[String(cap)];
+            return (
+              <div key={a}>
+                <span className="font-semibold" style={{ color: archColor(a) }}>{archById[a].name}</span>: cap at {(100 * cap).toFixed(0)}% →{" "}
+                <Num src={`pricer.json grid reserve_m (cap ${cap}) − reserve_m (uncapped); GSU/h ${num(l0.gsu_h)} → ${num(lc.gsu_h)} (artifacts/powercap.json: Summit-fitted R = ${num(pricer.power_cap.thermal_model.r_c_per_w, 3)} °C/W)`}>
+                  {Math.abs(d) < 0.005 ? "reserve unchanged" : `reserve ${d < 0 ? "−" : "+"}${usd(Math.abs(d), 2)}/month`}
+                </Num>, throughput{" "}
+                <Num src={lv.throughput_source}>−{(100 * lv.throughput_penalty).toFixed(1)}%{lv.throughput_assumption ? " (assumption)" : ""}</Num>
+              </div>
+            );
+          })}
         </div>
       )}
       <div className="grid grid-cols-2 gap-5">

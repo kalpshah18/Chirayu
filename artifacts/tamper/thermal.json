@@ -1,0 +1,90 @@
+{
+ "meta": {
+  "run_id": "70a8893-15c7f924",
+  "git_sha": "70a88936ecec39e805f93b8762b6a71653e2d8ef",
+  "created_at": "2026-12-14T08:08:16+00:00",
+  "config_hash": "15c7f924d521889c81a5c1a6262a0cbedaeb6b27feaa5d7a938fd175a203e1ca",
+  "seed": 20261214,
+  "inputs": [
+   "data/reduced/summit/split.json",
+   "artifacts/tamper/per_event.parquet",
+   "artifacts/tamper/rules.json"
+  ]
+ },
+ "detector": {
+  "model": "node mean of per-GPU steady-state residuals T - (a + R EWMA_tau(P)), one-sided lower CUSUM (ledger/thermal.py)",
+  "k": 1.5,
+  "h": 40.0,
+  "sigma_floor_c": 3.0,
+  "selection": "sigma floor, k and h: max mean heat-attack detection within 6 h subject to tuning FAR <= target (tuning nodes only); if no setting meets the target, the lowest-FAR setting",
+  "tuning_far_per_1000_node_days": 5.555555555555555,
+  "tuning_tpr_mean": 0.4722222222222222,
+  "feasible": true
+ },
+ "n_nodes_heldout": 340,
+ "far_per_1000_node_days": 178.4313725490196,
+ "clean_episodes_heldout": 182,
+ "clean_node_days_heldout": 1020.0,
+ "far_target_per_1000_node_days": 10.0,
+ "median_tau_min": 3.0,
+ "median_sigma_mad_c": 0.8204848069645369,
+ "by_attack": [
+  {
+   "label": "underreport_heat -3C",
+   "n_events": 340,
+   "det_10m": 0.0058823529411764705,
+   "det_1h": 0.014705882352941176,
+   "det_window": 0.047058823529411764,
+   "median_delay_min": 110.5
+  },
+  {
+   "label": "underreport_heat -5C",
+   "n_events": 340,
+   "det_10m": 0.008823529411764706,
+   "det_1h": 0.03235294117647059,
+   "det_window": 0.5,
+   "median_delay_min": 175.5
+  },
+  {
+   "label": "underreport_heat -10C",
+   "n_events": 340,
+   "det_10m": 0.0029411764705882353,
+   "det_1h": 0.9970588235294118,
+   "det_window": 1.0,
+   "median_delay_min": 22.0
+  },
+  {
+   "label": "consistent_fake k=0.8",
+   "n_events": 340,
+   "det_10m": 0.0029411764705882353,
+   "det_1h": 0.0058823529411764705,
+   "det_window": 0.011764705882352941,
+   "median_delay_min": 48.5
+  }
+ ],
+ "billing_floor": [
+  {
+   "label": "underreport_heat -3C",
+   "share_removed_by_floor": 0.35606746650351806,
+   "gain_usd_after_floor": 0.06701634614353534,
+   "cap_usd": 0.08348884415694363,
+   "sustained_month_pct_of_reserve_bill": 10.296286816968772
+  },
+  {
+   "label": "underreport_heat -5C",
+   "share_removed_by_floor": 0.4752104463077462,
+   "gain_usd_after_floor": 0.08913092931612306,
+   "cap_usd": 0.09310419873485762,
+   "sustained_month_pct_of_reserve_bill": 11.482103312343291
+  },
+  {
+   "label": "underreport_heat -10C",
+   "share_removed_by_floor": 0.7652227420371406,
+   "gain_usd_after_floor": 0.06310594789750597,
+   "cap_usd": 0.06648532252599937,
+   "sustained_month_pct_of_reserve_bill": 8.199322397607192
+  }
+ ],
+ "statement": "Small temperature offsets may go undetected; under the floor rule they cannot reduce the bill below the power-implied temperature minus 2 sigma.",
+ "verdict": "not usable as an alarm on its own: held-out FAR 178.4 per 1,000 node-days against a target of 10 (tuning 5.6); it corroborates large offsets, and the billing temperature floor carries the heat rule"
+}

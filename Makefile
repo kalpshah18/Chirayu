@@ -7,9 +7,11 @@ CHIRAYU_RUN_ID ?= $(shell $(PY) -c "from tools.artifacts import run_id; print(ru
 export CHIRAYU_RUN_ID
 
 .PHONY: finale test demo e2e data-check titan-aft archetypes pricer calibrate-market montecarlo \
-        value-of-data tamper params figures web
+        value-of-data tamper thermal powercap market params figures web
 
-finale: data-check titan-aft archetypes pricer calibrate-market montecarlo value-of-data tamper params figures
+# pricer runs after tamper/thermal/powercap: its cap dimension needs powercap.json, which uses the B6 thermal lag
+finale: data-check titan-aft archetypes calibrate-market montecarlo value-of-data tamper thermal powercap \
+        pricer market params figures
 	$(PY) -m tools.run_meta
 
 data-check:
@@ -21,9 +23,6 @@ titan-aft:
 
 archetypes:
 	$(PY) -m wear.archetypes
-
-pricer:
-	$(PY) -m risk.pricer_artifact
 
 calibrate-market:
 	$(PY) -m risk.calibrate_market
@@ -38,6 +37,18 @@ tamper:
 	$(PY) -m eval.tamper_eval --split data/reduced/summit/split.json --out artifacts/tamper/ --cached-ok --force $(FORCE)
 	$(PY) -m eval.tamper_economics
 	$(PY) -m wear.billing
+
+thermal:
+	$(PY) -m eval.thermal_eval --cached-ok
+
+powercap:
+	$(PY) -m wear.powercap
+
+pricer:
+	$(PY) -m risk.pricer_artifact
+
+market:
+	$(PY) -m market.snapshot
 
 params:
 	$(PY) -m tools.params_table

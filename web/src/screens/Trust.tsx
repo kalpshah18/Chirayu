@@ -131,6 +131,7 @@ function Fleet() {
   const { data: roc } = useArtifact("tamper/roc.json");
   const { data: econ } = useArtifact("tamper/economics.json");
   const { data: rules } = useArtifact("tamper/rules.json");
+  const { data: thermal } = useArtifact("tamper/thermal.json", true);
   if (error) return <ErrorBox error={error} />;
   if (!s || !roc || !econ || !rules) return <Loading what="tamper artifacts" />;
   const ref = econ.headline_reference;
@@ -184,6 +185,16 @@ function Fleet() {
         <p className="mt-2 text-base text-muted">
           Temperature lies are not caught by the witness; the bill uses at least the temperature the witnessed power implies (−2σ).
         </p>
+        {thermal && (() => {
+          const ten = thermal.by_attack.find((b: Any) => b.label === "underreport_heat -10C");
+          return (
+            <p className="mt-2 text-base text-muted" data-testid="thermal-line">
+              Thermal-consistency check:{" "}
+              <Num src={`artifacts/tamper/thermal.json by_attack[underreport_heat -10C]: ${ten.n_events} held-out events`}>catches a 10 °C lie in {frac(ten.det_window, 0)} of cases (median {num(ten.median_delay_min, 0)} min)</Num>, but{" "}
+              <Num src={`artifacts/tamper/thermal.json verdict: ${thermal.verdict}`}>{num(thermal.far_per_1000_node_days, 0)} false alarms per 1,000 node-days</Num>: a corroborating flag, not an alarm.
+            </p>
+          );
+        })()}
       </Card>
       <Card className="col-span-4" title="ROC: 20% under-report, caught within 1 h">
         <div className="h-64">

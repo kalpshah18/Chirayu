@@ -41,6 +41,28 @@ def cap_levels() -> dict[str, dict[str, float]]:
     return {}
 
 
+def cap_block(pc: dict, grid: list[dict], ids: list[str], T0: int, m0: float) -> dict:
+    """Per cap: throughput penalty and source, and the C8 sentence per archetype at the default term and m_bar."""
+    row = {(g["archetype"], g["cap"]): g for g in grid if g["term"] == T0 and abs(g["m_bar"] - m0) < 1e-9}
+    sign = lambda x: "−" if x < 0 else "+"  # noqa: E731
+    text, levels = {}, {}
+    for c, lv in pc["levels"].items():
+        cf = float(c)
+        levels[c] = {k: lv[k] for k in ("throughput_penalty", "throughput_source", "throughput_assumption", "gsu_h")}
+        text[c] = {}
+        for a in ids:
+            d = row[(a, cf)]["reserve_m"] - row[(a, 1.0)]["reserve_m"]
+            e = row[(a, cf)]["effective_m"] - row[(a, 1.0)]["effective_m"]
+            dd = "unchanged" if abs(d) < 0.005 else f"{sign(d)}${abs(d):,.2f}/month"
+            ee = "unchanged" if abs(e) < 0.005 else f"{sign(e)}${abs(e):,.2f}/month"
+            text[c][a] = (f"cap at {100 * cf:.0f}% → reserve {dd}, effective cost {ee}, "
+                          f"throughput −{100 * lv['throughput_penalty']:.1f}%")
+    return {"levels": levels, "text_by_cap": text, "basis": {"term": T0, "m_bar": m0},
+            "thermal_model": pc["thermal_model"], "source_throughput": pc["source_throughput"],
+            "note": "the whole book is re-priced at each cap (flat rent included); each archetype is compared with "
+                    "itself uncapped"}
+
+
 def main() -> dict:
     arch = load_archetypes()
     ids = list(arch)
@@ -57,7 +79,7 @@ def main() -> dict:
         # at the archetype mean the card is expected to fail within the term: the marginal GSU no longer
         # lowers E[V_T], so r ~ 0 and the card's value is recovered through the base rent (DECISIONS.md, C4)
         p["saturated"] = p["p_fail_T"] > 0.95
-    caps = {"1.0": gsu_h, **cap_levels()}
+    caps = dict(sorted({"1.0": gsu_h, **cap_levels()}.items(), key=lambda kv: float(kv[0])))
     grid = []
     terms = [int(t) for t in param("risk_params", "book.terms_months")]
     for cap, q in caps.items():
@@ -92,8 +114,10 @@ def main() -> dict:
                           "diff_term = diff_m x term, undiscounted as in the shortlist.",
                   "m_bar": "m_bar is the 36-month market residual; a T-month lease uses m_bar^(T/36)."},
     }
+    if artifact_exists("powercap.json"):
+        out["power_cap"] = cap_block(read_artifact("powercap.json"), grid, ids, T0, m0)
     write_artifact("pricer.json", out, seed=None,
-                   inputs=["artifacts/archetypes.json", "artifacts/calibration/titan_aft.json",
+                   inputs=["artifacts/archetypes.json", "artifacts/calibration/titan_aft.json", "artifacts/powercap.json",
                            "configs/risk_params.yaml", "configs/wear_params.yaml", "configs/lessees.yaml"])
     for p in per_archetype:
         print(f"{p['id']:13s} GSU/h {p['gsu_h']:.2f}  B {p['B']:8.2f}  r {p['r']:.4f}  reserve {p['reserve_m']:7.2f}"

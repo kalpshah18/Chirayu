@@ -1,0 +1,72 @@
+{
+ "meta": {
+  "run_id": "70a8893-823edbb3",
+  "git_sha": "70a88936ecec39e805f93b8762b6a71653e2d8ef",
+  "created_at": "2026-12-14T07:58:03+00:00",
+  "config_hash": "823edbb36b842cd6e23c85bb7270b339abf43c0b8b6e4799b5190c7493a21e32",
+  "seed": null,
+  "inputs": [
+   "data/market/snapshot_2026-12.csv"
+  ]
+ },
+ "date": "2026-12-14",
+ "india": {
+  "median_inr_per_gpu_hr": 379.05,
+  "median_usd_per_gpu_hr": 4.114629976390133,
+  "n_providers": 3,
+  "providers": [
+   {
+    "provider": "E2E Networks",
+    "variant": "H100 80GB",
+    "inr_per_gpu_hr": 379.05,
+    "usd_per_gpu_hr": 4.114629976390133,
+    "url": "https://www.e2enetworks.com/pricing",
+    "includes_tax": "no (excl. 18% GST)"
+   },
+   {
+    "provider": "Yotta Shakti Cloud",
+    "variant": "1x H100 SXM 80GB VM",
+    "inr_per_gpu_hr": 596.0,
+    "usd_per_gpu_hr": 6.469646394746126,
+    "url": "https://shakticloud.ai/pricing",
+    "includes_tax": "not stated"
+   },
+   {
+    "provider": "Jarvislabs",
+    "variant": "H100 SXM 80GB",
+    "inr_per_gpu_hr": 330.48,
+    "usd_per_gpu_hr": 3.587397215663926,
+    "url": "https://jarvislabs.ai/in/gpu-cloud-pricing",
+    "includes_tax": "no (page: taxes additional)"
+   }
+  ],
+  "rule": "public on-demand per-GPU-hour list prices from India-based providers; committed, term-unclear and monthly-only prices recorded in the CSV but excluded"
+ },
+ "fx": {
+  "inr_per_usd": 92.1225,
+  "date": "2026-12-14",
+  "source": "RBI home page, FBIL reference rate as at 1:00 pm",
+  "url": "https://www.rbi.org.in/home.aspx"
+ },
+ "us_index": {
+  "usd_per_gpu_hr": 3.19,
+  "date": "2026-12-08",
+  "name": "Silicon Data H100 neo-cloud index",
+  "url": "https://www.silicondata.com/products/silicon-index?gpu=b200",
+  "source": "PLAN Appendix A"
+ },
+ "basis_pct": 28.985265717559038,
+ "global_list_median_usd_per_gpu_hr": 4.545,
+ "n_global_list_prices": 6,
+ "caveats": [
+  "List prices (asking), not transacted rents; the index is a market rate, so list-vs-index overstates the basis",
+  "Indian prices exclude GST where the provider says so; others do not state tax",
+  "One date: a snapshot, not a time series"
+ ],
+ "hedge": {
+  "method": "minimum-variance hedge ratio h* = rho * sigma_V / sigma_F (V: Indian rent or residual, F: index future)",
+  "status": "Compute futures from CME (Silicon Data index) and ICE (Ornn index) are announced and awaiting CFTC approval; CME's launch date is TBD.",
+  "ratio": null,
+  "why_no_ratio": "rho and sigma need a time series of Indian rents against the index; one snapshot gives none, so no ratio is estimated"
+ }
+}

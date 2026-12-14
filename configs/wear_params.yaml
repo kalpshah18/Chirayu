@@ -157,3 +157,28 @@ sensitivity:
   target_rank_stability:
     value: 0.95
     source: "PLAN §5 C3"
+
+power_cap:
+  levels_frac_tdp:
+    value: [0.6, 0.7, 0.8, 0.9]
+    source: "PLAN §5 C8: cap at 60-100% TDP (1.0 = uncapped)"
+  thermal_r_c_per_w:
+    source: "fitted in wear/powercap.py from the A1 Summit data (median over nodes of the per-GPU hourly OLS slope T = T_in + R P); written to artifacts/powercap.json"
+  temperature_response:
+    value: "first-order lag"
+    source: "time constant tau from the Summit thermal fit (artifacts/tamper/thermal.json median_tau_min, B6); an instantaneous drop would turn power spikes into spurious temperature cycles"
+  throughput_penalty:
+    "0.6":
+      value: 0.078
+      source: "McDonald et al., cited in Zhao et al. 2024 (arXiv 2402.18593) Sec. II: BERT at 150 W or 60% of peak power needs 8.5% more compute time; 1 - 1/1.085"
+    "0.7":
+      value: 0.064
+      assumption: true
+      note: "not reported; linear between the 60% and 80% values"
+    "0.8":
+      value: 0.05
+      source: "Zhao et al. 2024 (arXiv 2402.18593) Sec. IV-E1, Fig. 5: 200 W cap on 250 W V100s, training speed impact < 5% (upper bound used)"
+    "0.9":
+      value: 0.025
+      assumption: true
+      note: "not reported; linear between 80% (5%) and uncapped (0%)"

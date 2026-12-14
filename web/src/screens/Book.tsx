@@ -116,13 +116,19 @@ export default function Book({ status }: ScreenProps) {
           </Num>
         </p>
         {market ? (
-          <p className="mt-3 text-lg">
-            India median H100 on-demand{" "}
-            <Num src="artifacts/market.json india_median_usd_hr (manual snapshot, data/market/snapshot_2026-12.csv)">{usd(market.india_median_usd_hr, 2)}/hr</Num>{" "}
-            vs US index{" "}
-            <Num src="artifacts/market.json us_index_usd_hr (Silicon Data H100 neo-cloud index, 8 Dec 2026)">{usd(market.us_index_usd_hr, 2)}/hr</Num>: basis{" "}
-            <Num src="artifacts/market.json basis_pct (a snapshot, not a time series)">{pct(market.basis_pct)}</Num>.
-          </p>
+          <div className="mt-3 text-lg">
+            <p>
+              India median H100 on-demand list price{" "}
+              <Num src={`artifacts/market.json india.median_inr_per_gpu_hr = ₹${market.india.median_inr_per_gpu_hr} over ${market.india.n_providers} providers (${market.india.providers.map((x: Any) => x.provider).join(", ")}), accessed ${market.date}; RBI/FBIL ₹${market.fx.inr_per_usd}/USD`}>{usd(market.india.median_usd_per_gpu_hr, 2)}/GPU-hr</Num>{" "}
+              vs US index{" "}
+              <Num src={`artifacts/market.json us_index: ${market.us_index.name}, ${market.us_index.date}`}>{usd(market.us_index.usd_per_gpu_hr, 2)}</Num>: basis{" "}
+              <Num src="artifacts/market.json basis_pct (list prices vs a market index, one date: a snapshot, not a time series)">{market.basis_pct > 0 ? "+" : ""}{market.basis_pct.toFixed(0)}%</Num>.
+            </p>
+            <p className="mt-2 text-base text-muted">
+              <Num src={`artifacts/market.json hedge.why_no_ratio: ${market.hedge.why_no_ratio}`}>Hedge: h* = ρσ_V/σ_F, ready for listing; awaiting CFTC approval.</Num>{" "}
+              List prices, not transacted rents.
+            </p>
+          </div>
         ) : (
           <p className="mt-3 text-base text-muted">India basis snapshot: not built (C7).</p>
         )}

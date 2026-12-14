@@ -20,8 +20,8 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
 from agent.chain import verify_chain
-from ledger.verify import ALERT_TYPES
 from ledger.merkle import merkle_root
+from ledger.verify import ALERT_TYPES
 
 app = FastAPI(title="Chirayu Ledger", version="0.1.0")
 
