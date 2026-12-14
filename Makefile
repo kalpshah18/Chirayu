@@ -6,7 +6,7 @@ FORCE ?= 0
 CHIRAYU_RUN_ID ?= $(shell $(PY) -c "from tools.artifacts import run_id; print(run_id())")
 export CHIRAYU_RUN_ID
 
-.PHONY: finale test demo data-check titan-aft archetypes pricer calibrate-market montecarlo \
+.PHONY: finale test demo e2e data-check titan-aft archetypes pricer calibrate-market montecarlo \
         value-of-data tamper params figures web
 
 finale: data-check titan-aft archetypes pricer calibrate-market montecarlo value-of-data tamper params figures
@@ -50,6 +50,9 @@ test:
 
 web:
 	cd web && npm install --no-audit --no-fund && npm run build
+
+e2e: web
+	cd web && npx playwright test
 
 demo:
 	$(PY) -m tools.demo

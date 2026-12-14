@@ -1,0 +1,58 @@
+{
+ "host": "a17n02",
+ "start_min": 5254,
+ "length_min": 120,
+ "delays_min": [
+  6,
+  7,
+  6,
+  6,
+  6,
+  6,
+  6,
+  7,
+  6,
+  6
+ ],
+ "ok": true,
+ "z_std": 0.13592560601025344,
+ "load_frac_mean": 0.6601425409317017,
+ "fit": {
+  "alpha": 309.4210455382239,
+  "beta": 1.0692723050658075,
+  "gamma": 1.090792688144575,
+  "sigma": 200.0,
+  "n_minutes": 1440,
+  "r2": 0.9764835853107057,
+  "frac_beyond_6sigma": 0.07708333333333334,
+  "gpu_spread_w": 537.406005859375,
+  "fallback": true,
+  "sigma_mad": 11.889914805197076,
+  "sigma_floor": 200.0
+ },
+ "start_time": "2020-08-12 15:34:00",
+ "detector": {
+  "floor": 200.0,
+  "mode": "fleet",
+  "k": 0.5,
+  "h": 3.0,
+  "load_ref": 1800.0
+ },
+ "fleet_gains": [
+  1.0692723050658075,
+  1.090792688144575
+ ],
+ "n_candidates": 824,
+ "n_passing": 53,
+ "test": {
+  "honest_minutes": 600,
+  "n_injections": 10,
+  "delay_range_min": [
+   5,
+   20
+  ],
+  "load_threshold_frac": 0.6,
+  "min_busy_min": 45
+ },
+ "source": "ClusterWise / OLCF Summit, CC BY 4.0 (data/README.md)"
+}

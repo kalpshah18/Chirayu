@@ -65,7 +65,15 @@ def main() -> dict:
                     "pct_monthly_bill": h["pct_monthly_reserve_p95"], "pct_monthly_bill_median": h["pct_monthly_reserve_median"]})
         rows.append(row)
 
+    edges = list(range(0, 361, 10))
+    delays = {}
+    for lab in ("underreport_load k=0.6", "underreport_load k=0.8", "underreport_load k=0.9"):
+        d = ev.loc[ev["label"] == lab, "delay_min"].dropna().to_numpy(float)
+        counts, _ = np.histogram(d, bins=edges)
+        delays[lab] = {"counts": counts.astype(int).tolist(), "n_detected": int(len(d)),
+                       "n_events": int((ev["label"] == lab).sum())}
     out = {
+        "delay_histogram": {"edges_min": edges, "by_attack": delays},
         "base_reserve": base,
         "reference_medians_v100_gsu_per_gpu_hour": refs,
         "headline_reference": headline_ref,

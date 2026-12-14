@@ -27,3 +27,6 @@ web/playwright-report/
 # Small result tables are artifacts and are committed
 !artifacts/**/*.parquet
 !tests/fixtures/**/*.parquet
+# the live-replay window (ClusterWise / Summit, CC BY 4.0) so the demo runs from a clean clone
+!demo/*.parquet
+.claude/
