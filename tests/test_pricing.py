@@ -17,7 +17,12 @@ from risk.pricing import (
     reserve_rate,
     titan_mode_rents,
 )
-from risk.residual import ResidualModel, d_expected_residual_dg, expected_residual, fit_lambda_from_haircut
+from risk.residual import (
+    ResidualModel,
+    d_expected_residual_dg,
+    expected_residual,
+    fit_lambda_from_haircut,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 

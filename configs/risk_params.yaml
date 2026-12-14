@@ -213,10 +213,18 @@ value_of_data:
     value: [0.25, 0.5, 0.75]
     assumption: true
   programme_usd:
-    value: 1.0e9
-    range: [1.0e8, 5.0e9]
+    value: 1000000000.0
+    range: [100000000.0, 5000000000.0]
     assumption: true
     note: "hypothetical GIFT programme size"
+  equity_sizing:
+    value: "expected_loss"
+    assumption: true
+    note: "tranche stack for the Value screen: equity = EL, mezzanine = CE - EL, senior = 1 - CE (illustrative)"
+  world1_book:
+    value: "conservative"
+    assumption: true
+    note: "world 1 CE is the larger of the representative book and the same w-mixture as world 0 (see DECISIONS.md, C6)"
   fee_usd_per_gpu_month:
     value: 4.0
     range: [2.0, 8.0]

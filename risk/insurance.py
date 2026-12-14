@@ -30,3 +30,9 @@ def compare_with_without_data(guaranteed_value: float, simulated_v_T_with_data: 
         "premium_reduction": without_data - with_data,
         "premium_reduction_pct": (without_data - with_data) / without_data * 100 if without_data else 0.0,
     }
+
+
+def premium_from_expected_shortfall(expected_shortfall: float, theta: float, annual_yield: float,
+                                    term_months: int) -> float:
+    """Same premium formula when E[(G - V_T)^+] comes straight from the book Monte Carlo."""
+    return (1 + theta) * expected_shortfall / (1 + annual_yield / 12.0) ** term_months
