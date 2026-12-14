@@ -8,7 +8,7 @@ slides are `docs/finale/fig/screen_{book,price,value,trust,trust_alarm,fleet}.pn
 
 ### 1. Chirayu: from GPU telemetry to lender trust
 
-- Team names, IIT Gandhinagar.
+- Team Lal Minar Stock Exchange, IIT Gandhinagar · harsh.dhru@iitgn.ac.in · kalp.shah@iitgn.ac.in
 - One-liner: **A logbook a lender can trust for every leased GPU: rent and reserves that follow how hard
   each card is run, measured against a meter the lessee can't edit.**
 
@@ -117,4 +117,4 @@ Meter → witness → ledger → GSU → risk desk → lessor / lender / insurer
   false-alarm rate above target; thermal-consistency check is a corroborating flag only (178 false alarms per
   1,000 node-days [D15]); India basis is list prices vs an index on one date.
 - **Sources:** Appendix A of the plan; `data/README.md` (ClusterWise CC BY 4.0, MIT Supercloud, ORNL Titan).
-- **Team.**
+- **Team:** Lal Minar Stock Exchange (harsh.dhru@iitgn.ac.in, kalp.shah@iitgn.ac.in).

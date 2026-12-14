@@ -21,7 +21,7 @@ secrets/
 # Finale: local env, node/web build outputs, Playwright output
 .env
 node_modules/
-web/dist/
+# web/dist/ is committed so a fresh clone runs `make demo` offline (PLAN §12.1); `make web` rebuilds it
 web/test-results/
 web/playwright-report/
 # Small result tables are artifacts and are committed

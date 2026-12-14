@@ -1,9 +1,9 @@
 {
  "meta": {
-  "run_id": "dede01e-cc9b8409",
-  "git_sha": "dede01eea47213184676d2e684f74d2e3dfa3d47",
-  "created_at": "2026-12-14T07:08:48+00:00",
-  "config_hash": "cc9b8409ace07e15a69e6f0072b367a3c8af16635ad9ce8b0005501f23d88c31",
+  "run_id": "7f9ea49-15c7f924",
+  "git_sha": "7f9ea49bff3d58a7cbd1c1e319d2aa7b75ec741b",
+  "created_at": "2026-12-14T08:42:17+00:00",
+  "config_hash": "15c7f924d521889c81a5c1a6262a0cbedaeb6b27feaa5d7a938fd175a203e1ca",
   "seed": 20261214,
   "inputs": [
    "data/reduced/supercloud/index.csv"

@@ -1,9 +1,9 @@
 {
  "meta": {
-  "run_id": "047f623-823edbb3",
-  "git_sha": "047f6232490393ea649ce0cb97ae007600786cae",
-  "created_at": "2026-12-14T07:44:04+00:00",
-  "config_hash": "823edbb36b842cd6e23c85bb7270b339abf43c0b8b6e4799b5190c7493a21e32",
+  "run_id": "7f9ea49-15c7f924",
+  "git_sha": "7f9ea49bff3d58a7cbd1c1e319d2aa7b75ec741b",
+  "created_at": "2026-12-14T08:45:47+00:00",
+  "config_hash": "15c7f924d521889c81a5c1a6262a0cbedaeb6b27feaa5d7a938fd175a203e1ca",
   "seed": null,
   "inputs": [
    "artifacts/tamper/per_event.parquet",

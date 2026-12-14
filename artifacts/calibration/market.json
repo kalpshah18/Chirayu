@@ -1,9 +1,9 @@
 {
  "meta": {
-  "run_id": "dede01e-b0f56320",
-  "git_sha": "dede01eea47213184676d2e684f74d2e3dfa3d47",
-  "created_at": "2026-12-14T07:15:04+00:00",
-  "config_hash": "b0f56320ef3017b831a7ac609b8fce01ff988d6f3f98532a1c52cc5ae71da26e",
+  "run_id": "7f9ea49-15c7f924",
+  "git_sha": "7f9ea49bff3d58a7cbd1c1e319d2aa7b75ec741b",
+  "created_at": "2026-12-14T08:43:48+00:00",
+  "config_hash": "15c7f924d521889c81a5c1a6262a0cbedaeb6b27feaa5d7a938fd175a203e1ca",
   "seed": 20261214,
   "inputs": [
    "configs/risk_params.yaml#market"

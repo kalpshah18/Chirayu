@@ -1,8 +1,8 @@
 """F4 one-page leave-behind (PLAN §5 F4): docs/finale/onepager.html -> onepager.pdf (A4).
 
 Numbers come from the claims ledger (tools/claims.py), so the page cannot drift from artifacts/.
-The PDF is printed by Playwright's Chromium (`npx playwright pdf`, from web/). Team names, emails
-and phone numbers are placeholders for the team to fill in: they are not in the repo.
+The PDF is printed by Playwright's Chromium (`npx playwright pdf`, from web/). Team name and emails
+are as given by the team (14 Dec 2026).
 """
 from __future__ import annotations
 
@@ -105,8 +105,8 @@ in January: 8–64 GPUs, the colocation PDU as the witness, GSU billing shadow-r
 
 <div class="foot">
   <div class="team">
-    <div><b>[Name]</b> · [email] · [phone]</div>
-    <div><b>[Name]</b> · [email] · [phone]</div>
+    <div><b>Team Lal Minar Stock Exchange</b></div>
+    <div>harsh.dhru@iitgn.ac.in · kalp.shah@iitgn.ac.in</div>
     <div class="small">IIT Gandhinagar · GIFT FutureLab Grand Challenge 2026–27 · every number:
     docs/finale/claims.md · reproduce: make finale</div>
   </div>
