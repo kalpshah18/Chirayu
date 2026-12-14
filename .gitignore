@@ -17,3 +17,13 @@ data/reduced/
 secrets/
 
 .DS_Store
+
+# Finale: local env, node/web build outputs, Playwright output
+.env
+node_modules/
+web/dist/
+web/test-results/
+web/playwright-report/
+# Small result tables are artifacts and are committed
+!artifacts/**/*.parquet
+!tests/fixtures/**/*.parquet

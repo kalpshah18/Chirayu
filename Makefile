@@ -1,0 +1,52 @@
+# Chirayu finale pipeline (docs/finale/PLAN.md §5 D1).
+# On Windows run GNU Make as `mingw32-make <target>`; recipes only call python and npm.
+PY ?= python
+FORCE ?= 0
+
+.PHONY: finale test demo data-check titan-aft archetypes pricer calibrate-market montecarlo \
+        value-of-data tamper params figures web
+
+finale: data-check titan-aft archetypes pricer calibrate-market montecarlo value-of-data tamper params figures
+	$(PY) -m tools.run_meta
+
+data-check:
+	$(PY) -m data.check_summit --soft
+	$(PY) -m data.check_supercloud --soft
+
+titan-aft:
+	$(PY) -m analysis.titan_aft
+
+archetypes:
+	$(PY) -m wear.archetypes
+
+pricer:
+	$(PY) -m risk.pricer_artifact
+
+calibrate-market:
+	$(PY) -m risk.calibrate_market
+
+montecarlo:
+	$(PY) -m risk.montecarlo
+
+value-of-data:
+	$(PY) -m risk.value_of_data
+
+tamper:
+	$(PY) -m eval.tamper_eval --split data/reduced/summit/split.json --out artifacts/tamper/ --cached-ok --force $(FORCE)
+	$(PY) -m eval.tamper_economics
+	$(PY) -m wear.billing
+
+params:
+	$(PY) -m tools.params_table
+
+figures:
+	$(PY) -m tools.figures
+
+test:
+	$(PY) -m pytest -q
+
+web:
+	cd web && npm install --no-audit --no-fund && npm run build
+
+demo:
+	$(PY) -m tools.demo
