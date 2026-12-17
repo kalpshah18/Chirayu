@@ -147,7 +147,7 @@ function Fleet() {
         right={<span className="text-lg">
           false alarms{" "}
           <Num src={`artifacts/tamper/summary.json far_per_1000_node_days: ${s.clean_episodes_heldout} episodes in ${num(s.clean_node_days_heldout, 0)} clean held-out node-days (target ${s.far_target_per_1000_node_days}; tuning ${num(s.far_tuning_per_1000_node_days, 1)})`}>
-            {num(s.far_per_1000_node_days, 1)} per 1,000 node-days
+            {num(s.far_per_1000_node_days, 1)} per 1,000 node-days · target {s.far_target_per_1000_node_days}
           </Num></span>}>
         <table className="w-full text-base" data-testid="fleet-results">
           <thead>
@@ -169,7 +169,7 @@ function Fleet() {
       <Card className="col-span-5" title="20% lower reported GPU power">
         <p className="text-xl"><strong>{Math.round(underreport.det_1h * underreport.n_events)}/{underreport.n_events}</strong> flagged within one hour across all loads.</p>
         <p className="mt-3 text-xl"><strong>{Math.round(high.det_1h * high.n)}/{high.n}</strong> flagged within one hour above 60% load.</p>
-        <p className="mt-4 text-base text-muted">The recorded supply measurement covers the whole Summit node. The replay flags this synthetic lease for review and leaves invoices untouched.</p>
+        <p className="mt-4 text-base text-muted">The recorded supply measurement covers the whole Summit node. Simulated discrepancies support manual review. The held-out false alert rate exceeded the target.</p>
         {thermal && (() => {
           const ten = thermal.by_attack.find((b: Any) => b.label === "underreport_heat -10C");
           return (

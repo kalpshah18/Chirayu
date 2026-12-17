@@ -2,22 +2,41 @@ import { expect, test } from "@playwright/test";
 
 // PLAN §5 E: visit all four screens, press `i` on the Trust screen and assert the alarm banner appears.
 test("demo runs: four screens, spoof raises the alarm, Book flags the lease", async ({ page, request }) => {
+  const offsite: string[] = [];
+  await page.route("**/*", (route) => {
+    const url = route.request().url();
+    if (new URL(url).hostname === "127.0.0.1") return route.continue();
+    offsite.push(url);
+    return route.abort();
+  });
+  const response = await request.get("/api/artifacts/finale_validation.json");
+  expect(response.ok()).toBe(true);
+  const validation = await response.json();
+  const formatUsd = (x: number) => x.toLocaleString("en-US", { style: "currency", currency: "USD" });
   await request.post("/api/replay/reset");
   await page.goto("/");
 
   await page.keyboard.press("1");
   await expect(page.getByTestId("screen-book")).toBeVisible();
-  await expect(page.getByTestId("tail-bar")).toBeVisible();
+  await expect(page.getByText("Matched synthetic portfolio · condition escrow · 36 months")).toBeVisible();
   await expect(page.getByTestId("lease-L0142")).toBeVisible();
 
   await page.keyboard.press("2");
   await expect(page.getByTestId("screen-price")).toBeVisible();
-  await expect(page.getByTestId("price-headline")).toContainText("Both modeled quotes target 12% yield");
+  await expect(page.getByTestId("price-headline")).toContainText("12% nominal annual yield");
+  const quote = validation.main_obligor_case.worked_lease;
+  await expect(page.getByTestId("quote-refund")).toHaveText(formatUsd(quote.refund_usd));
+  await page.getByTestId("quote-stress").fill("0");
+  await expect(page.getByTestId("quote-refund")).toHaveText(formatUsd(quote.deposit_total_usd));
 
-  await page.keyboard.press("3");
+  await page.getByTestId("nav-value").click();
   await expect(page.getByTestId("screen-value")).toBeVisible();
-  await expect(page.getByTestId("matched-portfolio").getByText("7.71%", { exact: true })).toBeVisible();
-  await expect(page.getByTestId("matched-portfolio").getByText("25.49%", { exact: true })).toBeVisible();
+  const metrics = validation.main_obligor_case.scenarios;
+  for (const [label, key] of [["Mean shortfall", "mean_pct"], ["99th-percentile shortfall", "p99_pct"],
+    ["Worst 1% average", "es99_pct"], ["Illustrative senior advance", "advance_pct"]]) {
+    const cells = page.getByTestId("matched-portfolio").getByRole("row", { name: new RegExp(label) }).getByRole("cell");
+    await expect(cells).toHaveText([metrics.flat, metrics.conditional_escrow].map((m) => m[key].toFixed(2) + "%"));
+  }
 
   await page.keyboard.press("4");
   await expect(page.getByTestId("screen-trust")).toBeVisible();
@@ -44,8 +63,10 @@ test("demo runs: four screens, spoof raises the alarm, Book flags the lease", as
   await page.keyboard.press("4");
   await page.getByTestId("tab-fleet").click();
   await expect(page.getByTestId("fleet-results")).toBeVisible();
+  await expect(page.getByText(/24.5 per 1,000 node-days · target 10/)).toBeVisible();
 
   await page.keyboard.press("r");
   await page.getByTestId("tab-live").click();
   await expect(page.getByTestId("alarm-banner")).toHaveCount(0, { timeout: 10_000 });
+  expect(offsite).toEqual([]);
 });

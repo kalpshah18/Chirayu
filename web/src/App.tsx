@@ -8,7 +8,7 @@ import Value from "./screens/Value";
 const SCREENS = [
   { key: "1", id: "book", title: "Book" },
   { key: "2", id: "price", title: "Price a lease" },
-  { key: "3", id: "value", title: "What the data is worth" },
+  { key: "3", id: "value", title: "Compare contracts" },
   { key: "4", id: "trust", title: "Telemetry review" },
 ] as const;
 

@@ -70,6 +70,44 @@ function Side({ a, row, flat, term, arch }: { a: string; row: Any; flat: number;
   );
 }
 
+function MatchedQuote() {
+  const { data, error } = useArtifact("finale_validation.json");
+  const [scenarioStress, setScenarioStress] = useState<number | null>(null);
+  if (error) return <ErrorBox />;
+  if (!data) return <Loading what="the matched portfolio quote" />;
+  const q = data.main_obligor_case.worked_lease;
+  const stress = scenarioStress ?? q.example_ending_gsu;
+  const retained = Math.min(q.deposit_total_usd, stress * q.tariff_usd_per_gsu);
+  const refund = q.deposit_total_usd - retained;
+  const paid = q.rent_monthly_usd * q.term_months + retained;
+  return (
+    <Card title="Worked lease from the matched portfolio">
+      <p className="text-lg text-muted">{usd(q.asset_cost_usd)} GPU · {q.term_months} months · full term without default</p>
+      <div className="mt-4 grid grid-cols-3 gap-4">
+        {[
+          ["Flat monthly rent", q.flat_monthly_usd],
+          ["Condition base rent / month", q.rent_monthly_usd],
+          ["Refundable deposit / month", q.deposit_monthly_usd],
+        ].map(([label, value]) => (
+          <div className="rounded-lg bg-paper p-4" key={label}>
+            <div className="text-lg text-muted">{label}</div>
+            <strong className="text-3xl">{usd(Number(value), 2)}</strong>
+          </div>
+        ))}
+      </div>
+      <label className="mt-5 flex items-center gap-3 text-lg">
+        Modeled stress at return (GSU)
+        <input className="w-40 rounded-lg border border-line p-2" type="number" min="0" step="1000"
+          value={stress} onChange={(e) => setScenarioStress(Math.max(0, Number(e.target.value)))}
+          data-testid="quote-stress" />
+      </label>
+      <p className="mt-3 text-lg">At return the lessor keeps <strong>{usd(retained, 2)}</strong> at {usd(q.tariff_usd_per_gsu, 4)} per GSU, capped at deposits collected. The lessee receives <strong data-testid="quote-refund">{usd(refund, 2)}</strong> back.</p>
+      <p className="mt-3 text-lg">Total paid after refund <strong>{usd(paid, 2)}</strong> · flat rent total <strong>{usd(q.flat_total_paid_usd, 2)}</strong></p>
+      <p className="mt-3 text-base text-muted" data-testid="price-headline">Both modeled quotes target {num(data.model_inputs.nominal_hurdle_pct, 0)}% nominal annual yield ({num(data.model_inputs.effective_hurdle_pct, 2)}% effective), gross of funding, tax and servicing costs.</p>
+    </Card>
+  );
+}
+
 export default function Price() {
   const { data: pricer, error } = useArtifact("pricer.json");
   const { data: arts } = useArtifact("archetypes.json");
@@ -96,7 +134,10 @@ export default function Price() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="rounded-xl bg-white p-5 text-[32px] font-semibold leading-snug shadow-sm ring-1 ring-line" data-testid="price-headline">
+      <MatchedQuote />
+      <details className="rounded-xl bg-white p-5 ring-1 ring-line">
+        <summary className="cursor-pointer text-lg font-medium">Standalone workload calculator · separate from the matched portfolio</summary>
+      <div className="p-2 text-[28px] font-semibold leading-snug">
         <span style={{ color: archColor(cool.archetype) }}>{archById[cool.archetype].name}</span> saves{" "}
         <Num src={`pricer.json grid diff_term (${cool.archetype}, ${term} months)`}>{usd(Math.max(cool.diff_term, 0))}</Num> over {term} months;{" "}
         <span style={{ color: archColor(hot.archetype) }}>{archById[hot.archetype].name}</span>{" "}
@@ -105,7 +146,7 @@ export default function Price() {
         ) : (
           <>saves <Num src={`pricer.json grid diff_term (${hot.archetype}, ${term} months)`}>{usd(hot.diff_term)}</Num></>
         )}. Both modeled quotes target{" "}
-        <Num src="Annual lessor yield used to solve the modeled quotes">{(100 * y).toFixed(0)}%</Num> yield.
+        <Num src="Nominal annual lessor yield used to solve the modeled quotes">{(100 * y).toFixed(0)}%</Num> nominal annual yield.
       </div>
       <div className="flex flex-wrap items-center gap-6 text-lg">
         {[["Left", left, setLeft], ["Right", right, setRight]].map(([lab, val, set]) => (
@@ -161,6 +202,7 @@ export default function Price() {
         <Side a={left} row={rows.l} flat={flat} term={term} arch={archById[left]} />
         <Side a={right} row={rows.r} flat={flat} term={term} arch={archById[right]} />
       </div>
+      </details>
     </div>
   );
 }

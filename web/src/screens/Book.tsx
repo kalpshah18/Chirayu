@@ -50,6 +50,7 @@ async function exportRegister(leases: Any[], flagged: Record<string, Any>) {
 export default function Book({ status }: ScreenProps) {
   const { data: book, error } = useArtifact("book.json");
   const { data: attr } = useArtifact("loss_attribution.json");
+  const { data: validation, error: validationError } = useArtifact("finale_validation.json");
   const [sort, setSort] = useState<{ key: string; dir: 1 | -1 }>({ key: "id", dir: 1 });
   const flagged = status?.flagged ?? {};
 
@@ -66,15 +67,30 @@ export default function Book({ status }: ScreenProps) {
     });
   }, [book, sort, flagged]);
 
-  if (error) return <ErrorBox />;
-  if (!book) return <Loading what="the lease book" />;
+  if (error || validationError) return <ErrorBox />;
+  if (!book || !validation) return <Loading what="the lease book" />;
   const k = book.kpis;
   const share = attr?.standalone_share ?? {};
   const replayLease = book.leases.find((x: Any) => x.id === book.replay_lease_id);
+  const matched = validation.main_obligor_case.scenarios.conditional_escrow;
+  const source = "artifacts/finale_validation.json · matched obligor case · condition escrow";
 
   return (
     <div className="grid grid-cols-12 gap-5">
-      <div className="col-span-12 grid grid-cols-6 gap-4">
+      <div className="col-span-12">
+        <p className="mb-2 text-lg font-medium">Matched synthetic portfolio · condition escrow · 36 months</p>
+        <div className="grid grid-cols-6 gap-4">
+          <Tile label="Leases" value={String(validation.portfolio.leases)} src={source} />
+          <Tile label="Pool cost" value={usdM(validation.portfolio.purchase_cost_usd, 1)} src={source} />
+          <Tile label="Mean shortfall" value={pct(matched.mean_pct, 2)} src={source} />
+          <Tile label="99th percentile" value={pct(matched.p99_pct, 2)} src={source} />
+          <Tile label="Worst 1% average" value={pct(matched.es99_pct, 2)} src={source} />
+          <Tile label="Senior advance" value={pct(matched.advance_pct, 2)} src={source} />
+        </div>
+      </div>
+      <details className="col-span-7 rounded-lg bg-white p-4 ring-1 ring-line">
+        <summary className="cursor-pointer text-lg font-medium">Separate mixed-term register stress diagnostics</summary>
+      <div className="mt-3 grid grid-cols-3 gap-4">
         <Tile label="Leases" value={String(k.n)} src="artifacts/book.json kpis.n (synthetic book, one H100-class GPU per lease)" />
         <Tile label="Pool cost" value={usdM(k.pool_cost, 1)} src="artifacts/book.json kpis.pool_cost = 500 × $30,000 (configs/risk_params.yaml asset.cost_usd, USD.AI)" />
         <Tile label="Expected loss" value={pct(k.el_pct)} sub={usd(k.el)} src="artifacts/book.json kpis.el_pct: mean pool loss / pool cost, 20,000 paths" />
@@ -83,7 +99,7 @@ export default function Book({ status }: ScreenProps) {
         <Tile label="Weighted LTV" value={frac(k.wltv)} sub={`senior advance ${frac(k.advance)}`} src="artifacts/book.json kpis.wltv = Σ senior loan / Σ condition-adjusted mark; advance = 1 − CE at π = 0.5%" />
       </div>
 
-      <Card title="Stand-alone risk stresses" className="col-span-7"
+      <Card title="Stand-alone risk stresses" className="mt-3"
         right={<span className="text-base text-muted">Shares of summed stand-alone VaR99</span>}>
         <div className="flex h-14 w-full overflow-hidden rounded-lg" data-testid="tail-bar">
           {[
@@ -103,6 +119,7 @@ export default function Book({ status }: ScreenProps) {
         </div>
         <p className="mt-3 text-base text-muted">Separate market, condition ({frac(share.condition ?? 0, 0)}) and default stress runs. These risks interact in the full simulation.</p>
       </Card>
+      </details>
 
       {replayLease && (
         <Card title={"Synthetic lease " + replayLease.id} className="col-span-5">
@@ -120,7 +137,7 @@ export default function Book({ status }: ScreenProps) {
         </Card>
       )}
 
-      <Card className="col-span-12" title="Leases"
+      <Card className="col-span-12" title="Illustrative lease register · mixed terms"
         right={
           <button data-testid="export-register" onClick={() => exportRegister(book.leases, flagged)}
             className="rounded-lg bg-ink px-4 py-2 text-base text-white">
