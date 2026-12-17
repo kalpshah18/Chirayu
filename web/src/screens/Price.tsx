@@ -72,28 +72,35 @@ function Side({ a, row, flat, term, arch }: { a: string; row: Any; flat: number;
 
 function MatchedQuote() {
   const { data, error } = useArtifact("finale_validation.json");
+  const { data: study, error: studyError } = useArtifact("finale_decisions.json");
   const [scenarioStress, setScenarioStress] = useState<number | null>(null);
-  if (error) return <ErrorBox />;
-  if (!data) return <Loading what="the matched portfolio quote" />;
-  const q = data.main_obligor_case.worked_lease;
+  if (error || studyError) return <ErrorBox />;
+  if (!data || !study) return <Loading what="the matched portfolio quote" />;
+  const q = study.worked_quote;
   const stress = scenarioStress ?? q.example_ending_gsu;
   const retained = Math.min(q.deposit_total_usd, stress * q.tariff_usd_per_gsu);
   const refund = q.deposit_total_usd - retained;
   const paid = q.rent_monthly_usd * q.term_months + retained;
+  const discount = (1 + q.monthly_discount_rate) ** -q.term_months;
+  const pvPaid = q.flat_pv_usd / q.flat_monthly_usd * q.condition_monthly_cash_usd - refund * discount;
   return (
     <Card title="Worked lease from the matched portfolio">
       <p className="text-lg text-muted">{usd(q.asset_cost_usd)} GPU · {q.term_months} months · full term without default</p>
       <div className="mt-4 grid grid-cols-3 gap-4">
-        {[
-          ["Flat monthly rent", q.flat_monthly_usd],
-          ["Condition base rent / month", q.rent_monthly_usd],
-          ["Refundable deposit / month", q.deposit_monthly_usd],
-        ].map(([label, value]) => (
-          <div className="rounded-lg bg-paper p-4" key={label}>
-            <div className="text-lg text-muted">{label}</div>
-            <strong className="text-3xl">{usd(Number(value), 2)}</strong>
-          </div>
-        ))}
+        <div className="rounded-lg bg-paper p-4">
+          <div className="text-lg text-muted">Flat monthly cash outflow</div>
+          <strong className="text-3xl">{usd(q.flat_monthly_usd, 2)}</strong>
+        </div>
+        <div className="rounded-lg bg-paper p-4">
+          <div className="text-lg text-muted">Condition monthly cash outflow</div>
+          <strong className="text-3xl" data-testid="condition-monthly-cash">{usd(q.condition_monthly_cash_usd, 2)}</strong>
+          <p className="text-base text-muted">{usd(q.rent_monthly_usd, 2)} base + {usd(q.deposit_monthly_usd, 2)} deposit</p>
+        </div>
+        <div className="rounded-lg bg-paper p-4">
+          <div className="text-lg text-muted">Extra monthly cash required</div>
+          <strong className="text-3xl">+{num(q.monthly_upfront_premium_pct, 1)}%</strong>
+          <p className="text-base text-muted">{usd(q.peak_escrow_usd, 2)} peak cash held before refund</p>
+        </div>
       </div>
       <label className="mt-5 flex items-center gap-3 text-lg">
         Modeled stress at return (GSU)
@@ -103,6 +110,8 @@ function MatchedQuote() {
       </label>
       <p className="mt-3 text-lg">At return the lessor keeps <strong>{usd(retained, 2)}</strong> at {usd(q.tariff_usd_per_gsu, 4)} per GSU, capped at deposits collected. The lessee receives <strong data-testid="quote-refund">{usd(refund, 2)}</strong> back.</p>
       <p className="mt-3 text-lg">Total paid after refund <strong>{usd(paid, 2)}</strong> · flat rent total <strong>{usd(q.flat_total_paid_usd, 2)}</strong></p>
+      <p className="mt-2 text-lg">Discounted cost <strong>{usd(pvPaid, 2)}</strong> · flat rent <strong>{usd(q.flat_pv_usd, 2)}</strong> at {num(q.monthly_discount_rate * 100, 0)}% per month</p>
+      <p className="mt-2 text-base text-muted">In the portfolio simulation, mean payments are {usd(q.expected_paid_nominal_usd.flat)} flat and {usd(q.expected_paid_nominal_usd.conditional_escrow)} with condition escrow.</p>
       <p className="mt-3 text-base text-muted" data-testid="price-headline">Both modeled quotes target {num(data.model_inputs.nominal_hurdle_pct, 0)}% nominal annual yield ({num(data.model_inputs.effective_hurdle_pct, 2)}% effective), gross of funding, tax and servicing costs.</p>
     </Card>
   );

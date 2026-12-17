@@ -1,0 +1,44 @@
+{
+  "version": "decision-evidence-v1",
+  "development_seed": 2026121701,
+  "holdout_seed": 2026121702,
+  "bootstrap_seed": 2026121703,
+  "development_paths": 4000,
+  "holdout_paths": 8000,
+  "bootstrap_replicates": 250,
+  "inspection": {
+    "cost_usd_at_inspection": 125,
+    "capacity_fraction": 0.20,
+    "adverse_condition_haircut_fraction": 0.20,
+    "recoverable_haircut_fraction": 0.12,
+    "threshold_cost_multiples": [0.75, 1, 1.25, 1.5, 2],
+    "material_usd_per_gpu": 10
+  },
+  "escrow": {
+    "monthly_deposit_grid_usd": [75, 150, 250, 347.91],
+    "settlement_fraction_grid": [0.35, 0.65, 0.9],
+    "lessee_pv_premium_limit_usd": 800,
+    "fixed_admin_cost_usd_at_origination": 15,
+    "condition_admin_cost_usd_at_origination": 50,
+    "material_es99_percentage_points": 0.25,
+    "max_incremental_lessee_pv_usd": 25,
+    "lessee_nominal_annual_rates": [0, 0.12, 0.20],
+    "partial_release_fraction": 0.25,
+    "behaviour_adoption_fraction": 0.25,
+    "behaviour_gsu_reduction_fraction": 0.10,
+    "behaviour_cost_usd_per_adopter": 350
+  },
+  "reporting": {
+    "corrupted_report_fraction": 0.20,
+    "reported_stress_multiplier": 0.80,
+    "review_cost_usd": [5, 15, 25],
+    "event_prevalence_per_1000_node_days": [1, 5, 20],
+    "exposure_usd_per_event": [50, 250, 1000],
+    "mitigation_fraction": [0.25, 0.50, 0.75],
+    "load_mixes": {
+      "low_load": [0.75, 0.20, 0.05],
+      "held_out_mix": [0.4852941176470588, 0.38529411764705884, 0.12941176470588237],
+      "high_load": [0.15, 0.35, 0.50]
+    }
+  }
+}
