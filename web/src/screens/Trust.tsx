@@ -124,11 +124,15 @@ function Live({ onInject, onReset }: { onInject: () => void; onReset: () => void
 
 function Fleet() {
   const { data: s, error } = useArtifact("tamper/summary.json");
+  const { data: study, error: studyError } = useArtifact("finale_decisions.json");
   const { data: roc } = useArtifact("tamper/roc.json");
   const { data: econ } = useArtifact("tamper/economics.json");
   const { data: thermal } = useArtifact("tamper/thermal.json", true);
-  if (error) return <ErrorBox />;
-  if (!s || !roc || !econ) return <Loading what="fleet results" />;
+  if (error || studyError) return <ErrorBox />;
+  if (!s || !roc || !econ || !study) return <Loading what="fleet results" />;
+  const example = study.telemetry_review.mixes.held_out_mix.scenarios.find((r: Any) =>
+    r.events_per_1000_node_days === 5 && r.review_cost_usd === 15 && r.exposed_usd_per_incident === 250
+    && r.mitigation_fraction_of_remaining_exposure === .5);
   const underreport = s.by_attack.find((a: Any) => a.label === "underreport_load k=0.8");
   const high = underreport.by_load[">60%"];
   const ref = econ.headline_reference;
@@ -170,6 +174,9 @@ function Fleet() {
         <p className="text-xl"><strong>{Math.round(underreport.det_1h * underreport.n_events)}/{underreport.n_events}</strong> flagged within one hour across all loads.</p>
         <p className="mt-3 text-xl"><strong>{Math.round(high.det_1h * high.n)}/{high.n}</strong> flagged within one hour above 60% load.</p>
         <p className="mt-4 text-base text-muted">The recorded supply measurement covers the whole Summit node. Simulated discrepancies support manual review. The held-out false alert rate exceeded the target.</p>
+        <p className="mt-3 text-base text-muted" data-testid="review-cost-example">
+          In a costing example with five incidents and {usd(example.review_cost_usd)} per review, analyst workload is {num(example.reviews_per_1000_node_days, 1)} reviews per 1,000 node-days. Break-even requires {usd(example.break_even_exposure_usd_per_incident)} of actionable exposure per incident at the assumed mitigation rate.
+        </p>
         {thermal && (() => {
           const ten = thermal.by_attack.find((b: Any) => b.label === "underreport_heat -10C");
           return (

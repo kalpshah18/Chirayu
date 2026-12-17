@@ -12,6 +12,9 @@ test("demo runs: four screens, spoof raises the alarm, Book flags the lease", as
   const response = await request.get("/api/artifacts/finale_validation.json");
   expect(response.ok()).toBe(true);
   const validation = await response.json();
+  const research = await request.get("/api/artifacts/finale_decisions.json");
+  expect(research.ok()).toBe(true);
+  const study = await research.json();
   const formatUsd = (x: number) => x.toLocaleString("en-US", { style: "currency", currency: "USD" });
   await request.post("/api/replay/reset");
   await page.goto("/");
@@ -25,12 +28,19 @@ test("demo runs: four screens, spoof raises the alarm, Book flags the lease", as
   await expect(page.getByTestId("screen-price")).toBeVisible();
   await expect(page.getByTestId("price-headline")).toContainText("12% nominal annual yield");
   const quote = validation.main_obligor_case.worked_lease;
+  await expect(page.getByTestId("condition-monthly-cash")).toHaveText(formatUsd(study.worked_quote.condition_monthly_cash_usd));
   await expect(page.getByTestId("quote-refund")).toHaveText(formatUsd(quote.refund_usd));
   await page.getByTestId("quote-stress").fill("0");
   await expect(page.getByTestId("quote-refund")).toHaveText(formatUsd(quote.deposit_total_usd));
 
   await page.getByTestId("nav-value").click();
   await expect(page.getByTestId("screen-value")).toBeVisible();
+  const comparison = page.getByTestId("underwriting-results").getByRole("row", { name: /GPU Stress Units/ });
+  const wholeUsd = (x: number) => Math.round(x).toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+  await expect(comparison).toContainText(wholeUsd(study.holdout.reference.forecast.models.gsu.mae_usd));
+  await page.getByTestId("underwriting-scenario").selectOption("zero_wear");
+  await expect(comparison).toContainText(wholeUsd(study.holdout.zero_wear.forecast.models.gsu.mae_usd));
+  await page.getByTestId("show-contracts").click();
   const metrics = validation.main_obligor_case.scenarios;
   for (const [label, key] of [["Mean shortfall", "mean_pct"], ["99th-percentile shortfall", "p99_pct"],
     ["Worst 1% average", "es99_pct"], ["Illustrative senior advance", "advance_pct"]]) {
@@ -38,7 +48,7 @@ test("demo runs: four screens, spoof raises the alarm, Book flags the lease", as
     await expect(cells).toHaveText([metrics.flat, metrics.conditional_escrow].map((m) => m[key].toFixed(2) + "%"));
   }
 
-  await page.keyboard.press("4");
+  await page.getByTestId("nav-trust").click();
   await expect(page.getByTestId("screen-trust")).toBeVisible();
   await expect(page.getByText("Monitoring recorded power · no review flag")).toBeVisible({ timeout: 15_000 });
   await page.waitForTimeout(2_000);
@@ -64,6 +74,7 @@ test("demo runs: four screens, spoof raises the alarm, Book flags the lease", as
   await page.getByTestId("tab-fleet").click();
   await expect(page.getByTestId("fleet-results")).toBeVisible();
   await expect(page.getByText(/24.5 per 1,000 node-days · target 10/)).toBeVisible();
+  await expect(page.getByTestId("review-cost-example")).toContainText("Break-even");
 
   await page.keyboard.press("r");
   await page.getByTestId("tab-live").click();

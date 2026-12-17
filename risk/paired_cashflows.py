@@ -28,6 +28,30 @@ class Scenario:
     condition: float = 1.0
     failure: float = 1.0
     credit: str = "lease"
+    alternative_wear: bool = False
+    wear_reduction: float = 0.0
+    adoption: float = 0.0
+
+
+@dataclass(frozen=True)
+class AssetOutcomes:
+    """Physical and credit outcomes before applying a contract or inspection decision."""
+
+    start: int
+    paid: np.ndarray
+    settlement: np.ndarray
+    paid_gsu: np.ndarray
+    gsu_observed: np.ndarray
+    gsu_before_return: np.ndarray
+    reported_hours_observed: np.ndarray
+    reported_hours_before_return: np.ndarray
+    market_observed: np.ndarray
+    market_before_return: np.ndarray
+    market_at_return: np.ndarray
+    alive_observed: np.ndarray
+    alive_before_return: np.ndarray
+    alive_at_return: np.ndarray
+    terminal_value: np.ndarray
 
 
 def failure_clock(gsu, reference, strength):
@@ -78,7 +102,7 @@ def accumulate(target, months, weights):
 
 def simulate_cashflows(
     cohorts, eco: Economics, market, *, term, observe, cost, n_paths, seed, tariff, deposit,
-    cover_strike, cover_limit, scenario=Scenario(), forecast=None,
+    cover_strike, cover_limit, scenario=Scenario(), forecast=None, observe_assets=None,
 ):
     """One set of market, wear, failure and default draws drives every contract."""
     if scenario.credit not in ("lease", "obligor"):
@@ -118,6 +142,10 @@ def simulate_cashflows(
             use = _sample_archetype(rng.random(size), samples) * hours
             pre_rate = use * np.maximum(1 + monthly_sigma / np.sqrt(observe) * rng.standard_normal(size), 0)
             post_rate = use * np.maximum(1 + monthly_sigma / np.sqrt(term - observe) * rng.standard_normal(size), 0)
+            if scenario.wear_reduction:
+                adopters = np.random.default_rng([seed, 7, assets_processed + first]).random(size) < scenario.adoption
+                pre_rate *= 1 - scenario.wear_reduction * adopters
+                post_rate *= 1 - scenario.wear_reduction * adopters
             fail_draw = rng.random(size)
             lease_default = default_month(market_score, rng.standard_normal(size), eco.rho, eco.pd_annual, term)
             event_month = np.broadcast_to(group_default, size) if scenario.credit == "obligor" else lease_default
@@ -131,12 +159,21 @@ def simulate_cashflows(
 
             pre_clock = failure_clock(pre_rate, hours, scenario.failure)
             post_clock = failure_clock(post_rate, hours, scenario.failure)
+            terminal_gsu = observe * pre_rate + (term - observe) * post_rate
+            if scenario.alternative_wear:
+                # An independent latent quality factor and a saturating wear curve.
+                latent_rng = np.random.default_rng([seed, 5, assets_processed + first])
+                quality = np.exp(latent_rng.normal(-0.35 ** 2 / 2, 0.35, size))
+                pre_clock = pre_clock * quality
+                post_clock = post_clock * quality
+                reference = term * hours
+                terminal_gsu = terminal_gsu * quality / (0.6 + 0.4 * terminal_gsu / reference)
+                gsu_at_settlement = gsu_at_settlement * quality / (0.6 + 0.4 * gsu_at_settlement / reference)
             terminal_clock = observe * pre_clock + (term - observe) * post_clock
             failed_observed = fail_draw < eco.weibull.p_fail(observe * pre_clock)
             failed_T = fail_draw < eco.weibull.p_fail(terminal_clock)
             failed_settlement = fail_draw < eco.weibull.p_fail(pre_months * pre_clock + post_months * post_clock)
-            terminal_factor = np.where(failed_T, eco.salvage, condition_factor(
-                observe * pre_rate + (term - observe) * post_rate, eco.lam * scenario.condition))
+            terminal_factor = np.where(failed_T, eco.salvage, condition_factor(terminal_gsu, eco.lam * scenario.condition))
             settlement_factor = np.where(failed_settlement, eco.salvage,
                                          condition_factor(gsu_at_settlement, eco.lam * scenario.condition))
             maturity_value = cost * eco.m_bar ** (term / eco.ref_term) * market_index[:, -1, None]
@@ -160,6 +197,23 @@ def simulate_cashflows(
                 accumulate(refunds[policy], settlement, refund)
                 if policy == "conditional_escrow":
                     group["retained_pv"] += float(np.sum(use_fee * discount[settlement]) / n_paths)
+            if observe_assets is not None:
+                activity_rng = np.random.default_rng([seed, 6, assets_processed + first])
+                activity_noise = activity_rng.standard_normal(size)
+                # Synthetic active hours are a partial proxy. They leave the physical model unchanged.
+                pre_activity = np.clip(0.52 + 0.23 * np.log1p(pre_rate / hours) + 0.13 * activity_noise, .15, .98)
+                post_activity = np.clip(0.52 + 0.23 * np.log1p(post_rate / hours) + 0.13 * activity_noise, .15, .98)
+                before_return_clock = observe * pre_clock + (term - observe - 1) * post_clock
+                observe_assets(AssetOutcomes(
+                    assets_processed + first, paid, settlement, paid_gsu, observe * pre_rate,
+                    observe * pre_rate + (term - observe - 1) * post_rate,
+                    observe * eco.hours_per_month * pre_activity,
+                    eco.hours_per_month * (observe * pre_activity + (term - observe - 1) * post_activity),
+                    cost * eco.m_bar ** (term / eco.ref_term) * market_index[:, observe, None],
+                    cost * eco.m_bar ** (term / eco.ref_term) * market_index[:, -2, None],
+                    maturity_value, ~failed_observed, fail_draw >= eco.weibull.p_fail(before_return_clock),
+                    ~failed_T, maturity_value * terminal_factor,
+                ))
             if forecast is not None:
                 market_forecast = (cost * eco.m_bar ** (term / eco.ref_term)
                                    * market_index[:, observe, None] * forecast.market_growth)

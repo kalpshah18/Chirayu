@@ -1,5 +1,7 @@
 # Chirayu Grand Finale validation
 
+This report records the original matched-portfolio validation. The [final decision study](FINAL_DECISION_REPORT.md) adds inspection, forecasting and optimized escrow comparisons used in the current presentation.
+
 Use the [final PowerPoint](docs/finale/Chirayu-GIFT-FutureLab-Finale.pptx) and [58-second offline walkthrough](docs/finale/videos/Chirayu-GIFT-FutureLab-Demo.mp4). The [versioned results](artifacts/finale_validation.json) are the source for the deck and dashboard comparison. Historical reliability, recorded telemetry replay and synthetic finance are three distinct sources of evidence.
 
 ## P0.1 · Matched finance
