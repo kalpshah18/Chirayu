@@ -39,10 +39,10 @@ export function Loading({ what }: { what: string }) {
   return <div className="p-10 text-xl text-muted">Loading {what}…</div>;
 }
 
-export function ErrorBox({ error }: { error: string }) {
+export function ErrorBox() {
   return (
-    <div className="m-6 rounded-xl bg-red-50 p-6 text-lg text-hot ring-1 ring-red-200">
-      {error}. Run <code>make finale</code> to build the artifacts.
+    <div role="alert" className="m-6 rounded-xl bg-red-50 p-6 text-lg text-hot ring-1 ring-red-200">
+      Demo data is unavailable. Reopen the dashboard or play the recorded demo.
     </div>
   );
 }

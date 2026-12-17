@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Key } from "./components/ui";
-import { post, useArtifact } from "./lib";
+import { post } from "./lib";
 import Book from "./screens/Book";
 import Price from "./screens/Price";
 import Trust from "./screens/Trust";
@@ -10,7 +9,7 @@ const SCREENS = [
   { key: "1", id: "book", title: "Book" },
   { key: "2", id: "price", title: "Price a lease" },
   { key: "3", id: "value", title: "What the data is worth" },
-  { key: "4", id: "trust", title: "Why you can believe it" },
+  { key: "4", id: "trust", title: "Telemetry review" },
 ] as const;
 
 export type ReplayStatus = { tick: number; alarm_latched: boolean; flagged: Record<string, { since_tick: number; reason: string }> };
@@ -19,9 +18,6 @@ export default function App() {
   const [screen, setScreen] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
   const [status, setStatus] = useState<ReplayStatus | null>(null);
-  const meta = useArtifact("meta.json", true).data;
-  const book = useArtifact("book.json", true).data;
-  const runId: string = meta?.run_id ?? book?.meta?.run_id ?? "…";
 
   const flash = useCallback((msg: string) => {
     setToast(msg);
@@ -30,12 +26,12 @@ export default function App() {
 
   const inject = useCallback(async () => {
     await post("/api/replay/inject", { kind: "underreport_load", severity: 0.8 });
-    flash("Injected: the lessee now under-reports GPU power by 20%");
+    flash("Simulating 20% lower reported GPU power");
   }, [flash]);
 
   const reset = useCallback(async () => {
     await post("/api/replay/reset");
-    flash("Reset: attack cleared, alarm and lease flag cleared");
+    flash("Replay restarted. Review flag cleared.");
   }, [flash]);
 
   useEffect(() => {
@@ -100,12 +96,6 @@ export default function App() {
       {toast && (
         <div className="fixed bottom-16 left-1/2 -translate-x-1/2 rounded-lg bg-ink px-5 py-3 text-lg text-white shadow-lg">{toast}</div>
       )}
-      <footer className="flex items-center gap-4 border-t border-line bg-white px-8 py-2 text-base text-muted">
-        <span data-testid="footer">Synthetic book · real traces · run_id {runId}</span>
-        <span className="ml-auto flex items-center gap-2">
-          <Key k="1" />–<Key k="4" /> screens · <Key k="i" /> inject spoof · <Key k="r" /> reset · <Key k="f" /> full screen
-        </span>
-      </footer>
     </div>
   );
 }

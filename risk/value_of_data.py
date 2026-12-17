@@ -170,6 +170,11 @@ def main(n_paths: int | None = None) -> dict:
                  "method": "(1 + theta) E[(RV - V_T - reserve offset)^+] / (1 + y_m)^T per GPU, residual only "
                            "(no defaults); world 0 = the same w-mixture of books, world 1 = the larger of its two."}
     insurance["reduction_pct"] = 100 * (1 - insurance["per_gpu_with_data"] / insurance["per_gpu_without_data"])
+    representative_cover = {
+        "flat_per_gpu": premium_from_expected_shortfall(books["w0_rep"]["shortfall"].mean() / n, theta, y, TERM),
+        "condition_per_gpu": premium_from_expected_shortfall(es1_rep, theta, y, TERM),
+        "note": "Same portfolio mix, each contract's own modeled residual and reserve terms, residual only.",
+    }
 
     def stack(s):
         eq = s["el"] / notional
@@ -203,6 +208,7 @@ def main(n_paths: int | None = None) -> dict:
                     "senior_source": vd["spread_senior_bp"]["source"], "sub_source": vd["spread_sub_bp"]["source"]},
         "sensitivity": grid,
         "insurance": insurance,
+        "representative_cover": representative_cover,
         "histograms": histograms(([books["w0_rep"]["loss"], books["w0_adv"]["loss"]], [1 - w_adv, w_adv]),
                                  ([books["w1_rep"]["loss"], books["w1_adv"]["loss"]],
                                   [1 - w_adv, w_adv] if basis == "mixture" else [1.0, 0.0]), notional),

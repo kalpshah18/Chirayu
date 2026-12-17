@@ -16,7 +16,7 @@ async function keep(page: Page, name: string) {
 async function open(page: Page, request: import("@playwright/test").APIRequestContext) {
   await request.post("/api/replay/reset");
   await page.goto("/");
-  await expect(page.getByTestId("footer")).toContainText("run_id");
+  await expect(page.getByTestId("lease-review")).toBeVisible();
 }
 
 test.describe.configure({ mode: "serial" });
@@ -48,7 +48,6 @@ test("2 price", async ({ page, request }) => {
   await page.waitForTimeout(3000);
   await page.screenshot({ path: path.join(FIG, "screen_price_cap80.png") });
   await slider.fill("4");
-  await page.locator("select").nth(1).selectOption("bursty");
   await page.waitForTimeout(2000);
   await keep(page, "2_price");
 });
@@ -56,7 +55,7 @@ test("2 price", async ({ page, request }) => {
 test("3 value", async ({ page, request }) => {
   await open(page, request);
   await page.keyboard.press("3");
-  await expect(page.getByText("Lender saving")).toBeVisible();
+  await expect(page.getByTestId("matched-portfolio")).toBeVisible();
   await page.waitForTimeout(3000);
   await page.screenshot({ path: path.join(FIG, "screen_value.png") });
   await page.mouse.wheel(0, 600);
@@ -67,7 +66,7 @@ test("3 value", async ({ page, request }) => {
 test("4 trust", async ({ page, request }) => {
   await open(page, request);
   await page.keyboard.press("4");
-  await expect(page.getByText("Honest: reported power matches the witness")).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText("Monitoring recorded power · no review flag")).toBeVisible({ timeout: 15_000 });
   await page.waitForTimeout(6000);
   await page.screenshot({ path: path.join(FIG, "screen_trust.png") });
   await page.keyboard.press("i");
@@ -75,12 +74,14 @@ test("4 trust", async ({ page, request }) => {
   await page.waitForTimeout(5000);
   await page.screenshot({ path: path.join(FIG, "screen_trust_alarm.png") });
   await page.keyboard.press("1");
-  await expect(page.getByTestId("lease-L0142")).toContainText("worst case");
-  await page.getByTestId("lease-L0142").scrollIntoViewIfNeeded();
+  await expect(page.getByTestId("lease-review")).toContainText("$18,315 → $17,074");
+  if (process.env.CHIRAYU_REVIEW_CAPTURE) {
+    await page.screenshot({ path: process.env.CHIRAYU_REVIEW_CAPTURE });
+  }
   await page.waitForTimeout(3000);
   await page.keyboard.press("4");
   await page.getByTestId("tab-fleet").click();
-  await expect(page.getByTestId("rules-table")).toBeVisible();
+  await expect(page.getByTestId("fleet-results")).toBeVisible();
   await page.waitForTimeout(4000);
   await page.screenshot({ path: path.join(FIG, "screen_fleet.png") });
   await page.waitForTimeout(3000);
@@ -94,13 +95,13 @@ test("5 end to end", async ({ page, request }) => {
     await page.waitForTimeout(6000);
   }
   await page.keyboard.press("4");
-  await expect(page.getByText("Honest: reported power matches the witness")).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText("Monitoring recorded power · no review flag")).toBeVisible({ timeout: 15_000 });
   await page.waitForTimeout(5000);
   await page.keyboard.press("i");
   await expect(page.getByTestId("alarm-banner")).toBeVisible({ timeout: 30_000 });
   await page.waitForTimeout(5000);
   await page.keyboard.press("1");
-  await page.getByTestId("lease-L0142").scrollIntoViewIfNeeded();
+  await expect(page.getByTestId("lease-review")).toContainText("$18,315 → $17,074");
   await page.waitForTimeout(3000);
   await page.keyboard.press("4");
   await page.getByTestId("tab-fleet").click();

@@ -38,11 +38,13 @@ def test_k08_spoof_alarms_within_5_to_20_ticks_ten_times_out_of_ten():
 def test_alarm_flags_the_lease_and_reset_clears_it():
     e = ReplayEngine()
     e.inject("underreport_load", 0.8)
-    while not e.tick()["alarm_latched"]:
-        pass
+    alarm = next(tick for tick in (e.tick() for _ in range(20)) if tick["alarm_latched"])
+    assert alarm["cusum"] > alarm["h"]
     assert e.status()["flagged"].get(e.lease_id)
     e.reset()
     assert not e.status()["flagged"] and not e.status()["alarm_latched"]
+    fresh = e.tick()
+    assert fresh == ReplayEngine().tick()
 
 
 def test_inject_endpoint_validates_kind():

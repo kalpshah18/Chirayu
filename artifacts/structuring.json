@@ -1,8 +1,8 @@
 {
  "meta": {
   "run_id": "7f9ea49-15c7f924",
-  "git_sha": "7f9ea49bff3d58a7cbd1c1e319d2aa7b75ec741b",
-  "created_at": "2026-12-14T08:44:57+00:00",
+  "git_sha": "9d33a0c83b0ccd3ef42f7dbee7443d4f0ed9970d",
+  "created_at": "2026-12-17T09:56:05+00:00",
   "config_hash": "15c7f924d521889c81a5c1a6262a0cbedaeb6b27feaa5d7a938fd175a203e1ca",
   "seed": 20261214,
   "inputs": [
@@ -628,6 +628,11 @@
   "per_gpu_with_data": 1298.054096743613,
   "method": "(1 + theta) E[(RV - V_T - reserve offset)^+] / (1 + y_m)^T per GPU, residual only (no defaults); world 0 = the same w-mixture of books, world 1 = the larger of its two.",
   "reduction_pct": 44.34127101051093
+ },
+ "representative_cover": {
+  "flat_per_gpu": 1759.6291990473414,
+  "condition_per_gpu": 1298.054096743613,
+  "note": "Same portfolio mix, each contract's own modeled residual and reserve terms, residual only."
  },
  "histograms": {
   "unit": "% of pool cost",

@@ -84,10 +84,7 @@ class ReplayEngine:
         return {"ok": True, "attack": {"kind": kind, "severity": severity}, "from_tick": self.state.i}
 
     def reset(self) -> dict:
-        s = self.state
-        s.attack, s.attack_since, s.alarm_latched, s.alarm_at = None, None, False, None
-        s.s_hi = s.s_lo = 0.0
-        s.flagged = {}
+        self.state = ReplayState()
         return {"ok": True}
 
     # ---- one tick ------------------------------------------------------------------------------
@@ -126,6 +123,7 @@ class ReplayEngine:
         reported_sum = float(np.sum(p_rep)) if np.isfinite(p_rep).all() else None
         psu, cpu = float(row["psu"]), float(row["cpu_sum"])
         alarm = False
+        stat = 0.0
         if reported_sum is None:                                         # gap: witness present, meter silent
             pred, z = None, None
             alarm = True
@@ -134,10 +132,10 @@ class ReplayEngine:
             z = (psu - pred) / self.sigma
             s.s_hi = max(0.0, s.s_hi + z - self.k)
             s.s_lo = max(0.0, s.s_lo - z - self.k)
-            if s.s_hi > self.h or s.s_lo > self.h:
+            stat = max(s.s_hi, s.s_lo)
+            if stat > self.h:
                 alarm = True
                 s.s_hi = s.s_lo = 0.0
-        stat = max(s.s_hi, s.s_lo)
         if alarm and not s.alarm_latched:
             s.alarm_latched, s.alarm_at = True, s.i
             s.flagged[self.lease_id] = {"since_tick": s.i, "reason": "tamper alarm: power divergence"

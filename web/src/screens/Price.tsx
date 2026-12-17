@@ -74,7 +74,7 @@ export default function Price() {
   const { data: pricer, error } = useArtifact("pricer.json");
   const { data: arts } = useArtifact("archetypes.json");
   const [left, setLeft] = useState("light");
-  const [right, setRight] = useState("bursty");
+  const [right, setRight] = useState("steady_heavy");
   const [term, setTerm] = useState(36);
   const [mBar, setMBar] = useState(0.4);
   const [cap, setCap] = useState(1.0);
@@ -86,8 +86,8 @@ export default function Price() {
     return { l: pick(left), r: pick(right) };
   }, [pricer, left, right, term, mBar, cap]);
 
-  if (error) return <ErrorBox error={error} />;
-  if (!pricer || !arts || !rows?.l || !rows?.r) return <Loading what="pricer.json" />;
+  if (error) return <ErrorBox />;
+  if (!pricer || !arts || !rows?.l || !rows?.r) return <Loading what="lease quotes" />;
   const archById = Object.fromEntries(arts.archetypes.map((a: Any) => [a.id, a]));
   const flat = rows.l.flat;
   const [cool, hot] = rows.l.effective_m <= rows.r.effective_m ? [rows.l, rows.r] : [rows.r, rows.l];
@@ -104,8 +104,8 @@ export default function Price() {
           <>pays <Num src={`pricer.json grid −diff_term (${hot.archetype}, ${term} months)`}>{usd(-hot.diff_term)}</Num> more</>
         ) : (
           <>saves <Num src={`pricer.json grid diff_term (${hot.archetype}, ${term} months)`}>{usd(hot.diff_term)}</Num></>
-        )}; lessor still earns{" "}
-        <Num src="configs/risk_params.yaml lease.annual_yield (assumption)">{(100 * y).toFixed(0)}%</Num>.
+        )}. Both modeled quotes target{" "}
+        <Num src="Annual lessor yield used to solve the modeled quotes">{(100 * y).toFixed(0)}%</Num> yield.
       </div>
       <div className="flex flex-wrap items-center gap-6 text-lg">
         {[["Left", left, setLeft], ["Right", right, setRight]].map(([lab, val, set]) => (
