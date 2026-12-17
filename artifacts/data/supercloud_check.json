@@ -1,0 +1,63 @@
+{
+ "meta": {
+  "run_id": "7f9ea49-15c7f924",
+  "git_sha": "7f9ea49bff3d58a7cbd1c1e319d2aa7b75ec741b",
+  "created_at": "2026-12-14T08:40:01+00:00",
+  "config_hash": "15c7f924d521889c81a5c1a6262a0cbedaeb6b27feaa5d7a938fd175a203e1ca",
+  "seed": null,
+  "inputs": [
+   "data/reduced/supercloud/index.csv"
+  ]
+ },
+ "n_jobs": 400,
+ "n_jobs_with_temp_and_power": 400,
+ "n_labels": 26,
+ "jobs_per_label": {
+  "U3-32": 16,
+  "U4-128": 16,
+  "U5-64": 16,
+  "bert-base-uncased": 16,
+  "U5-128": 16,
+  "vgg11": 16,
+  "vgg19": 16,
+  "resnet101": 16,
+  "inception4": 16,
+  "dimenet": 16,
+  "resnet50_v1.5": 16,
+  "vgg16": 16,
+  "resnet152_v2": 16,
+  "conv": 15,
+  "U3-128": 15,
+  "U5-32": 15,
+  "U4-32": 15,
+  "U3-64": 15,
+  "resnet50": 15,
+  "resnet152": 15,
+  "inception3": 15,
+  "resnet101_v2": 15,
+  "schnet": 15,
+  "U4-64": 14,
+  "pna": 14,
+  "distilbert-base-uncased": 14
+ },
+ "rows": 17318749,
+ "gpu_hours": 4810.763611111114,
+ "cadence_s": 1.0,
+ "duration_h_quantiles": {
+  "0.05": 0.4238888888888889,
+  "0.5": 2.8393055555555557,
+  "0.95": 15.612527777777752
+ },
+ "n_gpus_distribution": {
+  "1": 101,
+  "2": 256,
+  "4": 32,
+  "6": 3,
+  "8": 1,
+  "12": 1,
+  "16": 4,
+  "20": 2
+ },
+ "card": "V100 PCIe 32 GB, 250 W TDP",
+ "licence": "CC BY-NC-ND 4.0 (aggregates only are committed)"
+}

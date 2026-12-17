@@ -1,0 +1,98 @@
+{
+ "meta": {
+  "run_id": "7f9ea49-15c7f924",
+  "git_sha": "7f9ea49bff3d58a7cbd1c1e319d2aa7b75ec741b",
+  "created_at": "2026-12-14T08:40:04+00:00",
+  "config_hash": "15c7f924d521889c81a5c1a6262a0cbedaeb6b27feaa5d7a938fd175a203e1ca",
+  "seed": null,
+  "inputs": [
+   "data/public/titan/gc_summary_loc.csv"
+  ]
+ },
+ "data": {
+  "n_gpus": 30207,
+  "failures": 5089,
+  "gpu_years": 100889.4568485223,
+  "covariates": "cage dummies (vs cage 0, the coolest), node slot, batch",
+  "source": "ORNL Titan GPU lifetimes (Ostrouchov et al. SC20), data/public/titan/gc_summary_loc.csv"
+ },
+ "kappa": {
+  "est": 4.04656062388684,
+  "lo": 3.9578188842989106,
+  "hi": 4.137292120099647
+ },
+ "af_by_cage": {
+  "cage_1": {
+   "est": 1.4720809134749382,
+   "lo": 1.4438217479982691,
+   "hi": 1.5008931807694355
+  },
+  "cage_2": {
+   "est": 1.9937946679574945,
+   "lo": 1.9573298138510098,
+   "hi": 2.0309388585639385
+  }
+ },
+ "implied_ea": [
+  {
+   "dT": 5.0,
+   "ea": 1.4207817159888496,
+   "ea_lo": 1.3827759594948559,
+   "ea_hi": 1.4587874724828431,
+   "ea_middle_cage_at_half_dT": 1.5808904313738603,
+   "inside_configured_band": true,
+   "inside_band_before_titan": false
+  },
+  {
+   "dT": 10.0,
+   "ea": 0.7205932256232371,
+   "ea_lo": 0.7013174351509496,
+   "ea_hi": 0.7398690160955246,
+   "ea_middle_cage_at_half_dT": 0.7961623082349351,
+   "inside_configured_band": true,
+   "inside_band_before_titan": true
+  },
+  {
+   "dT": 15.0,
+   "ea": 0.4871970621680363,
+   "ea_lo": 0.474164593702984,
+   "ea_hi": 0.5002295306330885,
+   "ea_middle_cage_at_half_dT": 0.534586267188622,
+   "inside_configured_band": true,
+   "inside_band_before_titan": true
+  }
+ ],
+ "implied_ea_assumptions": {
+  "t_cool_c": 70.0,
+  "t_cool_source": "GSU reference temperature (assumption)",
+  "dT_grid_c": [
+   5.0,
+   10.0,
+   15.0
+  ],
+  "dT_source": "assumed cage temperature gap (PLAN \u00a74.1)"
+ },
+ "configured_ea_band_ev": {
+  "cool_regime": [
+   0.2,
+   0.45
+  ],
+  "hot_regime": [
+   0.45,
+   1.6
+  ],
+  "union": [
+   0.2,
+   1.6
+  ],
+  "hot_regime_before_titan": [
+   0.45,
+   0.9
+  ]
+ },
+ "fit": {
+  "log_likelihood": -14273.143431496448,
+  "concordance": 0.7762644678019593,
+  "aic": 28562.286862992896
+ }
+}

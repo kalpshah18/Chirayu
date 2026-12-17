@@ -1,49 +1,69 @@
+"""Book Monte Carlo (PLAN §5 C5): convergence, the zero-risk limit, and the reserve account."""
+from dataclasses import replace
+
 import numpy as np
+import pytest
 
-from risk.montecarlo import LeaseSpec, MarketParams, simulate_book
-
-
-def _hazard(scale=1e-7):
-    def f(g):
-        return np.clip(g * scale, 0.0, 0.9)
-    return f
+from risk.book import build_book, load_archetypes, price_table, run_mc, to_leases
+from risk.hazard import Weibull
+from risk.market import MarketModel, default_market
+from risk.montecarlo import Leases, McConfig, default_economics, simulate
 
 
-def test_simulate_book_runs_and_produces_sane_outputs():
-    market = MarketParams(drift_normal=-0.10, vol_normal=0.15, drift_shock=-0.35, vol_shock=0.35,
-                           p_stay_normal=0.95, p_stay_shock=0.70)
-    leases = [
-        LeaseSpec(
-            acquisition_cost=2_500_000.0, gsu_per_hour_mean=0.85, gsu_per_hour_std=0.1,
-            hours_per_month=600.0, term_months=24, base_rent_monthly=80_000.0,
-            reserve_rate_per_gsu=50.0, lam_condition=1e-5, salvage_frac=0.10,
-            hazard_fn=_hazard(),
-        )
-        for _ in range(20)
-    ]
-
-    result = simulate_book(leases, market, n_paths=2000, market_factor_loading=0.3, seed=42)
-
-    assert result.losses.shape == (2000,)
-    assert result.per_lease_losses.shape == (20, 2000)
-    assert result.expected_loss >= 0
-    assert result.var99 >= result.expected_loss
-    assert result.cvar99 >= result.var99
+@pytest.fixture(scope="module")
+def book():
+    arch = load_archetypes()
+    prices = price_table(arch, [24, 36])
+    leases = build_book(arch)
+    return arch, to_leases(leases[::5], prices, list(arch))  # 100 leases, every lessee represented
 
 
-def test_more_wear_increases_expected_loss():
-    market = MarketParams(drift_normal=-0.10, vol_normal=0.15, drift_shock=-0.35, vol_shock=0.35,
-                           p_stay_normal=0.95, p_stay_shock=0.70)
+def test_convergence_20k_vs_100k(book):
+    arch, leases = book
+    eco, mkt = default_economics(), default_market()
+    el20 = run_mc(leases, arch, eco, mkt, n_paths=20_000).pool_loss.mean()
+    el100 = run_mc(leases, arch, eco, mkt, n_paths=100_000).pool_loss.mean()
+    assert abs(el20 - el100) / el100 < 0.02
 
-    def make_leases(gsu_mean):
-        return [LeaseSpec(
-            acquisition_cost=2_500_000.0, gsu_per_hour_mean=gsu_mean, gsu_per_hour_std=0.05,
-            hours_per_month=600.0, term_months=24, base_rent_monthly=80_000.0,
-            reserve_rate_per_gsu=50.0, lam_condition=5e-5, salvage_frac=0.10,
-            hazard_fn=_hazard(scale=5e-6),
-        ) for _ in range(30)]
 
-    low = simulate_book(make_leases(0.5), market, n_paths=4000, market_factor_loading=0.3, seed=1)
-    high = simulate_book(make_leases(2.0), market, n_paths=4000, market_factor_loading=0.3, seed=1)
+def test_zero_vol_no_failure_no_default_gives_zero_loss():
+    flat_market = MarketModel(drift_normal=0.0, vol_normal=0.0, drift_shock=0.0, vol_ratio_shock=1.0,
+                              p_stay_normal=0.95, p_stay_shock=0.7)
+    eco = replace(default_economics(), lam=0.0, weibull=Weibull(kappa=4.0, eta=1e12))
+    n, K = 40, 30_000.0
+    term = np.array([24, 36] * (n // 2))
+    rv = K * eco.m_bar ** (term / 36)                       # the residual priced = the market value
+    leases = Leases(cost=np.full(n, K), term=term, arch=np.zeros(n, dtype=int), rent=np.full(n, 800.0),
+                    reserve_rate=np.zeros(n),  # r = -dE[V]/dg = 0 when lambda = 0 and S = 1
+                    rv=rv, gsu_month=np.full(n, 600.0), g_bar=600.0 * term)
+    res = simulate(leases, [np.array([0.5, 1.0, 2.0])], eco, flat_market, McConfig(n_paths=2_000, defaults=False))
+    assert np.max(np.abs(res.pool_loss)) < 1e-6
+    assert res.fail_rate == 0.0
 
-    assert high.expected_loss >= low.expected_loss
+
+def test_reserves_never_increase_loss_gross_pathwise(book):
+    arch, leases = book
+    eco, mkt = default_economics(), default_market()
+    kw = dict(n_paths=5_000, reserve_accounting="gross")
+    on = simulate(leases, [d["samples"] for d in arch.values()], eco, mkt, McConfig(reserves=True, **kw))
+    off = simulate(leases, [d["samples"] for d in arch.values()], eco, mkt, McConfig(reserves=False, **kw))
+    assert np.all(on.pool_loss <= off.pool_loss + 1e-9)
+
+
+def test_reserves_do_not_increase_el_excess(book):
+    # Under the default "excess" accounting the account is zero-mean around the priced wear, so it lowers EL
+    # but is close to neutral in market-driven tail paths (VaR99 within 0.5%); see DECISIONS.md, C5.
+    arch, leases = book
+    eco, mkt = default_economics(), default_market()
+    on = run_mc(leases, arch, eco, mkt, n_paths=20_000, reserves=True)
+    off = run_mc(leases, arch, eco, mkt, n_paths=20_000, reserves=False)
+    assert on.pool_loss.mean() <= off.pool_loss.mean()
+    assert np.quantile(on.pool_loss, 0.99) <= 1.005 * np.quantile(off.pool_loss, 0.99)
+
+
+def test_default_rate_matches_pd(book):
+    arch, leases = book
+    eco, mkt = default_economics(), default_market()
+    res = run_mc(leases, arch, eco, mkt, n_paths=20_000)
+    pd_T = 1 - (1 - eco.pd_annual) ** (leases.term / 12.0)
+    assert res.default_rate == pytest.approx(pd_T.mean(), rel=0.05)

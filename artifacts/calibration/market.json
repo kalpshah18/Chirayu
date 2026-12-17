@@ -1,0 +1,36 @@
+{
+ "meta": {
+  "run_id": "7f9ea49-15c7f924",
+  "git_sha": "7f9ea49bff3d58a7cbd1c1e319d2aa7b75ec741b",
+  "created_at": "2026-12-14T08:43:48+00:00",
+  "config_hash": "15c7f924d521889c81a5c1a6262a0cbedaeb6b27feaa5d7a938fd175a203e1ca",
+  "seed": 20261214,
+  "inputs": [
+   "configs/risk_params.yaml#market"
+  ]
+ },
+ "params": {
+  "drift_normal": 0.1462201791266378,
+  "drift_shock": -1.2597529255163071,
+  "vol_ratio_shock": 3.234226373401514,
+  "vol_shock": 0.48513395601022713,
+  "vol_normal": 0.15,
+  "p_stay_normal": 0.95,
+  "p_stay_shock": 0.7
+ },
+ "targets_m_T": {
+  "p05": 0.1,
+  "p50": 0.4,
+  "p95": 0.7
+ },
+ "achieved_m_T": {
+  "p05": 0.10353301812123368,
+  "p50": 0.3929113941190828,
+  "p95": 0.8086447432296151
+ },
+ "term_months": 36,
+ "m_bar": 0.4,
+ "n_paths": 40000,
+ "objective": 0.025219132336775443,
+ "note": "Calibrated to the published dispersion of 3-year H100 residual estimates (lenders 10-60%, Silicon Data ~80% in Nov 2026), not to a rental-price history."
+}

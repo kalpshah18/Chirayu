@@ -17,3 +17,16 @@ data/reduced/
 secrets/
 
 .DS_Store
+
+# Finale: local env, node/web build outputs, Playwright output
+.env
+node_modules/
+# web/dist/ is committed so a fresh clone runs `make demo` offline (PLAN §12.1); `make web` rebuilds it
+web/test-results/
+web/playwright-report/
+# Small result tables are artifacts and are committed
+!artifacts/**/*.parquet
+!tests/fixtures/**/*.parquet
+# the live-replay window (ClusterWise / Summit, CC BY 4.0) so the demo runs from a clean clone
+!demo/*.parquet
+.claude/

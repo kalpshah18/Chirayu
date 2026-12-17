@@ -1,0 +1,15 @@
+provider,country,url,date_accessed,variant,price,currency,unit,per_gpu_hr_local,includes_tax,on_demand_per_gpu_hr,in_india_median,note
+E2E Networks,IN,https://www.e2enetworks.com/pricing,2026-12-14,H100 80GB,379.05,INR,per GPU-hour on-demand,379.05,no (excl. 18% GST),yes,yes,8x listed at INR 3032.4/hr = 8 x 379.05
+E2E Networks,IN,https://www.e2enetworks.com/gpus/nvidia-h100,2026-12-14,H100 80GB HBM3,347.70,INR,per GPU-hour with 3+ month commitment,347.70,no (excl. 18% GST),no,no,committed term
+Yotta Shakti Cloud,IN,https://shakticloud.ai/pricing,2026-12-14,1x H100 SXM 80GB VM,596,INR,per hour per 1-GPU VM on-demand,596,not stated,yes,yes,2x VM INR 1175 (587.5/GPU); 4x VM INR 2340 (585/GPU)
+Yotta Shakti Cloud,IN,https://shakticloud.ai/pricing,2026-12-14,8x HGX H100 bare metal,428,INR,per GPU-hour (term not stated),428,not stated,no,no,term tab not identifiable
+Yotta Shakti Cloud,IN,https://shakticloud.ai/pricing,2026-12-14,HGX H100 SXM5 SLURM cluster,386,INR,per GPU-hour (term not stated),386,not stated,no,no,term tab not identifiable
+Jarvislabs,IN,https://jarvislabs.ai/in/gpu-cloud-pricing,2026-12-14,H100 SXM 80GB,330.48,INR,per GPU-hour on-demand,330.48,"no (page: taxes additional)",yes,yes,USD list $3.49 on https://jarvislabs.ai/pricing
+Neysa,IN,https://neysa.ai/pricing,2026-12-14,H100 SXM 80GB,4.39,USD,per hour (on-demand vs reserved not labelled),,not stated,unclear,no,USD price and term ambiguous
+AceCloud,IN,https://acecloud.ai/cloud/gpu/,2026-12-14,1x H100 HGX,180000,INR,per GPU-month (monthly plan),,no (excl. 18% GST),no,no,no hourly price published
+Lambda,US,https://lambda.com/pricing,2026-12-14,1x H100 SXM 80GB,4.89,USD,per GPU-hour on-demand,4.89,no,yes,no,global context
+Lambda,US,https://lambda.com/pricing,2026-12-14,8x HGX H100 80GB,4.59,USD,per GPU-hour on-demand,4.59,no,yes,no,global context
+RunPod Secure Cloud,US,https://www.runpod.io/pricing,2026-12-14,H100 SXM,4.39,USD,per GPU-hour on-demand,4.39,not stated,yes,no,global context
+RunPod Community Cloud,US,https://www.runpod.io/pricing,2026-12-14,H100 SXM,2.69,USD,per GPU-hour on-demand,2.69,not stated,yes,no,global context (marketplace)
+Nebius,NL,https://nebius.com/prices,2026-12-14,HGX H100,4.50,USD,per GPU-hour on-demand,4.50,not stated,yes,no,global context
+CoreWeave,US,https://www.coreweave.com/pricing,2026-12-14,HGX H100 8-GPU instance,64.56,USD,per 8-GPU instance-hour on-demand,8.07,not stated,yes,no,global context; 64.56 / 8

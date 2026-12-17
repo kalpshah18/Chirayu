@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from agent.backends.replay import ReplayBackend
-from agent.chain import canonical_json, sha256_hex, SigningKey
+from agent.chain import SigningKey, canonical_json, sha256_hex
 
 GENESIS_HASH = "0" * 64
 

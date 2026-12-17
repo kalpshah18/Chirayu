@@ -1,0 +1,366 @@
+{
+ "meta": {
+  "run_id": "7f9ea49-15c7f924",
+  "git_sha": "7f9ea49bff3d58a7cbd1c1e319d2aa7b75ec741b",
+  "created_at": "2026-12-14T08:45:43+00:00",
+  "config_hash": "15c7f924d521889c81a5c1a6262a0cbedaeb6b27feaa5d7a938fd175a203e1ca",
+  "seed": 20261214,
+  "inputs": [
+   "data/reduced/summit/split.json"
+  ]
+ },
+ "n_nodes_heldout": 340,
+ "n_heldout_excluded": 0,
+ "n_heldout_fleet_gain_fallback": 340,
+ "n_tuning": 60,
+ "h": 3.0,
+ "k": 0.5,
+ "gain_mode": "fleet",
+ "sigma_floor_w": 200.0,
+ "episode_merge_min": 30.0,
+ "tuning_selection": "max detection of underreport_load k=0.8 within the 6 h window (tie-break: within 1 h; 3 seeded starts per tuning node) subject to tuning FAR <= target; grid over gain mode x sigma floor x h; tuning nodes only",
+ "tuning_tpr_window_k08": 0.7777777777777778,
+ "tuning_tpr_1h_k08": 0.46111111111111114,
+ "spec_literal": {
+  "note": "PLAN 4.5 exactly as written: own gains, sigma = 1.4826 MAD, no floor",
+  "feasible_at_target": false,
+  "min_far_tuning": 1483.3333333333333,
+  "tpr_1h_k08_at_min_far": 0.34444444444444444,
+  "tpr_window_k08_at_min_far": 0.9055555555555556,
+  "h_at_min_far": 1000.0
+ },
+ "far_target_per_1000_node_days": 10.0,
+ "far_tuning_per_1000_node_days": 0.0,
+ "far_per_1000_node_days": 24.509837295530087,
+ "clean_node_days_heldout": 1019.9986111111111,
+ "clean_episodes_heldout": 25,
+ "fleet_gains": {
+  "beta": 1.0692723050658075,
+  "gamma": 1.090792688144575,
+  "n_tuning_identifiable": 58
+ },
+ "attack_duration_min": 360,
+ "min_start_after_calibration_min": 120,
+ "median_clean_gsu_per_gpu_hour_v100": 0.15513011468204596,
+ "by_attack": [
+  {
+   "kind": "underreport_load",
+   "severity": 0.9,
+   "label": "underreport_load k=0.9",
+   "n_events": 340,
+   "det_10m": 0.029411764705882353,
+   "det_1h": 0.26176470588235295,
+   "det_window": 0.46176470588235297,
+   "median_delay_min": 38.0,
+   "by_load": {
+    "25-60%": {
+     "n": 142,
+     "det_10m": 0.028169014084507043,
+     "det_1h": 0.31690140845070425,
+     "det_window": 0.6408450704225352
+    },
+    "<25%": {
+     "n": 150,
+     "det_10m": 0.013333333333333334,
+     "det_1h": 0.02666666666666667,
+     "det_window": 0.14
+    },
+    ">60%": {
+     "n": 48,
+     "det_10m": 0.08333333333333333,
+     "det_1h": 0.8333333333333334,
+     "det_window": 0.9375
+    }
+   },
+   "detected_by": "power divergence (witness)"
+  },
+  {
+   "kind": "underreport_load",
+   "severity": 0.8,
+   "label": "underreport_load k=0.8",
+   "n_events": 340,
+   "det_10m": 0.3382352941176471,
+   "det_1h": 0.4441176470588235,
+   "det_window": 0.7235294117647059,
+   "median_delay_min": 12.0,
+   "by_load": {
+    "25-60%": {
+     "n": 131,
+     "det_10m": 0.4580152671755725,
+     "det_1h": 0.6259541984732825,
+     "det_window": 0.9923664122137404
+    },
+    "<25%": {
+     "n": 165,
+     "det_10m": 0.09696969696969697,
+     "det_1h": 0.15151515151515152,
+     "det_window": 0.43636363636363634
+    },
+    ">60%": {
+     "n": 44,
+     "det_10m": 0.8863636363636364,
+     "det_1h": 1.0,
+     "det_window": 1.0
+    }
+   },
+   "detected_by": "power divergence (witness)"
+  },
+  {
+   "kind": "underreport_load",
+   "severity": 0.6,
+   "label": "underreport_load k=0.6",
+   "n_events": 340,
+   "det_10m": 0.5411764705882353,
+   "det_1h": 0.7352941176470589,
+   "det_window": 0.9382352941176471,
+   "median_delay_min": 5.0,
+   "by_load": {
+    "25-60%": {
+     "n": 141,
+     "det_10m": 0.7163120567375887,
+     "det_1h": 0.9078014184397163,
+     "det_window": 1.0
+    },
+    "<25%": {
+     "n": 153,
+     "det_10m": 0.26143790849673204,
+     "det_1h": 0.49673202614379086,
+     "det_window": 0.8627450980392157
+    },
+    ">60%": {
+     "n": 46,
+     "det_10m": 0.9347826086956522,
+     "det_1h": 1.0,
+     "det_window": 1.0
+    }
+   },
+   "detected_by": "power divergence (witness)"
+  },
+  {
+   "kind": "underreport_heat",
+   "severity": 3.0,
+   "label": "underreport_heat -3C",
+   "n_events": 340,
+   "det_10m": 0.0,
+   "det_1h": 0.0,
+   "det_window": 0.0058823529411764705,
+   "median_delay_min": 180.0,
+   "by_load": {
+    "25-60%": {
+     "n": 143,
+     "det_10m": 0.0,
+     "det_1h": 0.0,
+     "det_window": 0.006993006993006993
+    },
+    "<25%": {
+     "n": 146,
+     "det_10m": 0.0,
+     "det_1h": 0.0,
+     "det_window": 0.00684931506849315
+    },
+    ">60%": {
+     "n": 51,
+     "det_10m": 0.0,
+     "det_1h": 0.0,
+     "det_window": 0.0
+    }
+   },
+   "detected_by": "power divergence (witness)"
+  },
+  {
+   "kind": "underreport_heat",
+   "severity": 5.0,
+   "label": "underreport_heat -5C",
+   "n_events": 340,
+   "det_10m": 0.0,
+   "det_1h": 0.0,
+   "det_window": 0.0058823529411764705,
+   "median_delay_min": 267.0,
+   "by_load": {
+    "25-60%": {
+     "n": 148,
+     "det_10m": 0.0,
+     "det_1h": 0.0,
+     "det_window": 0.013513513513513514
+    },
+    "<25%": {
+     "n": 141,
+     "det_10m": 0.0,
+     "det_1h": 0.0,
+     "det_window": 0.0
+    },
+    ">60%": {
+     "n": 51,
+     "det_10m": 0.0,
+     "det_1h": 0.0,
+     "det_window": 0.0
+    }
+   },
+   "detected_by": "power divergence (witness)"
+  },
+  {
+   "kind": "underreport_heat",
+   "severity": 10.0,
+   "label": "underreport_heat -10C",
+   "n_events": 340,
+   "det_10m": 0.0,
+   "det_1h": 0.0,
+   "det_window": 0.008823529411764706,
+   "median_delay_min": 183.0,
+   "by_load": {
+    "25-60%": {
+     "n": 151,
+     "det_10m": 0.0,
+     "det_1h": 0.0,
+     "det_window": 0.019867549668874173
+    },
+    "<25%": {
+     "n": 157,
+     "det_10m": 0.0,
+     "det_1h": 0.0,
+     "det_window": 0.0
+    },
+    ">60%": {
+     "n": 32,
+     "det_10m": 0.0,
+     "det_1h": 0.0,
+     "det_window": 0.0
+    }
+   },
+   "detected_by": "power divergence (witness)"
+  },
+  {
+   "kind": "consistent_fake",
+   "severity": 0.8,
+   "label": "consistent_fake k=0.8",
+   "n_events": 340,
+   "det_10m": 0.3323529411764706,
+   "det_1h": 0.49411764705882355,
+   "det_window": 0.7647058823529411,
+   "median_delay_min": 14.0,
+   "by_load": {
+    "25-60%": {
+     "n": 152,
+     "det_10m": 0.4407894736842105,
+     "det_1h": 0.6710526315789473,
+     "det_window": 0.993421052631579
+    },
+    "<25%": {
+     "n": 148,
+     "det_10m": 0.060810810810810814,
+     "det_1h": 0.1891891891891892,
+     "det_window": 0.46621621621621623
+    },
+    ">60%": {
+     "n": 40,
+     "det_10m": 0.925,
+     "det_1h": 0.95,
+     "det_window": 1.0
+    }
+   },
+   "detected_by": "power divergence (witness)"
+  },
+  {
+   "kind": "drop_data",
+   "severity": 0.0,
+   "label": "drop_data",
+   "n_events": 340,
+   "det_10m": 1.0,
+   "det_1h": 1.0,
+   "det_window": 1.0,
+   "median_delay_min": 0.0,
+   "by_load": {
+    "25-60%": {
+     "n": 136,
+     "det_10m": 1.0,
+     "det_1h": 1.0,
+     "det_window": 1.0
+    },
+    "<25%": {
+     "n": 158,
+     "det_10m": 1.0,
+     "det_1h": 1.0,
+     "det_window": 1.0
+    },
+    ">60%": {
+     "n": 46,
+     "det_10m": 1.0,
+     "det_1h": 1.0,
+     "det_window": 1.0
+    }
+   },
+   "detected_by": "gap check (witness present, meter silent)"
+  },
+  {
+   "kind": "replay",
+   "severity": 0.0,
+   "label": "replay",
+   "n_events": 340,
+   "det_10m": 0.5970588235294118,
+   "det_1h": 0.7411764705882353,
+   "det_window": 0.9705882352941176,
+   "median_delay_min": 4.0,
+   "by_load": {
+    "25-60%": {
+     "n": 149,
+     "det_10m": 0.5906040268456376,
+     "det_1h": 0.7516778523489933,
+     "det_window": 1.0
+    },
+    "<25%": {
+     "n": 153,
+     "det_10m": 0.5294117647058824,
+     "det_1h": 0.6797385620915033,
+     "det_window": 0.934640522875817
+    },
+    ">60%": {
+     "n": 38,
+     "det_10m": 0.8947368421052632,
+     "det_1h": 0.9473684210526315,
+     "det_window": 1.0
+    }
+   },
+   "detected_by": "power divergence (witness); also a nonce mismatch in the signed chain by construction"
+  },
+  {
+   "kind": "swap_identity",
+   "severity": 0.0,
+   "label": "swap_identity",
+   "n_events": 340,
+   "det_10m": 0.4441176470588235,
+   "det_1h": 0.5558823529411765,
+   "det_window": 0.7029411764705882,
+   "median_delay_min": 5.0,
+   "by_load": {
+    "25-60%": {
+     "n": 142,
+     "det_10m": 0.704225352112676,
+     "det_1h": 0.8169014084507042,
+     "det_window": 0.9225352112676056
+    },
+    "<25%": {
+     "n": 159,
+     "det_10m": 0.2578616352201258,
+     "det_1h": 0.3710691823899371,
+     "det_window": 0.5786163522012578
+    },
+    ">60%": {
+     "n": 39,
+     "det_10m": 0.2564102564102564,
+     "det_1h": 0.358974358974359,
+     "det_window": 0.41025641025641024
+    }
+   },
+   "detected_by": "power divergence (witness); also an identity-chain break by construction"
+  }
+ ],
+ "data": {
+  "days": [
+   "20200809",
+   "20200810",
+   "20200811",
+   "20200812"
+  ],
+  "source": "hf://datasets/MachaParfait/ClusterWise"
+ }
+}

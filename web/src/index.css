@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --color-cool: #2b6cb0;
+  --color-hot: #c53030;
+  --color-mid: #b7791f;
+  --color-flat: #718096;
+  --color-witness: #dd6b20;
+  --color-ink: #1a202c;
+  --color-muted: #4a5568;
+  --color-line: #e2e8f0;
+  --color-paper: #f7fafc;
+}
+
+/* Projector rules (PLAN §5 E): base text 18 px, nothing below 16 px. */
+html {
+  font-size: 18px;
+}
+body {
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background: var(--color-paper);
+}
+
+/* Every number carries its source in a hover tooltip. */
+.tip {
+  position: relative;
+  cursor: help;
+  border-bottom: 1px dotted rgba(74, 85, 104, 0.45);
+}
+.tip:hover::after {
+  content: attr(data-src);
+  position: absolute;
+  left: 0;
+  top: 100%;
+  margin-top: 6px;
+  z-index: 50;
+  width: max-content;
+  max-width: 34rem;
+  white-space: normal;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #1a202c;
+  color: #f7fafc;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.35;
+  text-align: left;
+  letter-spacing: 0;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+}
+
+.recharts-text,
+.recharts-cartesian-axis-tick-value,
+.recharts-legend-item-text {
+  font-size: 16px !important;
+}
+.recharts-tooltip-wrapper {
+  font-size: 16px;
+}

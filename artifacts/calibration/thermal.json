@@ -1,0 +1,23 @@
+{
+ "meta": {
+  "run_id": "7f9ea49-15c7f924",
+  "git_sha": "7f9ea49bff3d58a7cbd1c1e319d2aa7b75ec741b",
+  "created_at": "2026-12-14T08:45:49+00:00",
+  "config_hash": "15c7f924d521889c81a5c1a6262a0cbedaeb6b27feaa5d7a938fd175a203e1ca",
+  "seed": null,
+  "inputs": [
+   "data/reduced/summit (held-out nodes)",
+   "artifacts/tamper/thermal_per_node.parquet"
+  ]
+ },
+ "model": "T = T_in + R P per GPU, least squares on calibration-day 1-min means (Summit V100)",
+ "r_c_per_w_median": 0.09203202242799113,
+ "r_c_per_w_iqr": [
+  0.08591351205922847,
+  0.0970220842612988
+ ],
+ "t_in_c_median": 26.290007300034286,
+ "sigma_t_c_median": 1.0387549159086173,
+ "n_nodes": 339,
+ "label": "fitted from the A1 Summit extract (median over held-out nodes)"
+}

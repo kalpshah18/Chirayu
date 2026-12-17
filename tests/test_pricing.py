@@ -1,58 +1,85 @@
+"""Pricing engine tests (PLAN §5 C4). Behaviour changed from the pre-finale engine:
+market value at lease end is K m_T (not the PV of rent over the term), the reserve
+derivative is analytic at the expected end-of-term age, and the flat rent is priced
+on the pool prior with no reserve (the old 1.5 x max "worst case" is gone)."""
+import json
+from pathlib import Path
+
 import numpy as np
+import pytest
 
-from risk.pricing import price_lease, solve_base_rent, market_value_dcf
-from risk.residual import ResidualParams, fit_lambda_from_haircut
+from risk.hazard import Weibull, eta_from_annual
+from risk.pricing import (
+    PricingInputs,
+    price_archetype,
+    price_book,
+    pv_of_lease,
+    reserve_rate,
+    titan_mode_rents,
+)
+from risk.residual import (
+    ResidualModel,
+    d_expected_residual_dg,
+    expected_residual,
+    fit_lambda_from_haircut,
+)
 
-
-def test_base_rent_round_trips_to_acquisition_cost():
-    T = 24
-    gsu_per_month = np.full(T, 100.0)
-    r = 50.0
-    terminal_value = 200_000.0
-    annual_yield = 0.12
-    acquisition_cost = 2_500_000.0
-
-    B = solve_base_rent(acquisition_cost, gsu_per_month, r, terminal_value, annual_yield)
-
-    y_m = annual_yield / 12.0
-    months = np.arange(1, T + 1)
-    discount = 1.0 / (1 + y_m) ** months
-    pv = np.sum((B + r * gsu_per_month) * discount) + terminal_value / (1 + y_m) ** T
-
-    assert pv == pytest_approx(acquisition_cost)
+ROOT = Path(__file__).resolve().parents[1]
 
 
-def pytest_approx(x, tol=1.0):
-    import pytest
-    return pytest.approx(x, abs=tol)
+def _inputs(term=36):
+    w = Weibull(kappa=4.0, eta=eta_from_annual(4.0, 0.03, 7446.0, 3.0))
+    lam = fit_lambda_from_haircut(20000, 0.20)
+    return PricingInputs(cost=30_000.0, term_months=term, annual_yield=0.12, m_bar=0.40,
+                         model=ResidualModel(lam=lam, salvage=0.05, weibull=w))
 
 
-def test_price_lease_runs_and_prices_bursty_higher_than_steady():
-    lam = fit_lambda_from_haircut(hours=20000, haircut_low=0.15, haircut_high=0.25, gsu_per_hour=1.0)
-    params = ResidualParams(lam=lam, salvage_frac=0.10)
-
-    def p_fail(g):
-        return np.clip(g / 1_000_000.0, 0.0, 0.5)
-
-    T = 24
-    acquisition_cost = 2_500_000.0
-    rental_rate = 150.0
-    hours_per_month = 600.0
-
-    steady_gsu = np.full(T, 0.85 * hours_per_month)
-    bursty_gsu = np.full(T, 1.25 * hours_per_month)
-
-    steady_result = price_lease(acquisition_cost, rental_rate, hours_per_month, steady_gsu, p_fail, params, 0.12)
-    bursty_result = price_lease(acquisition_cost, rental_rate, hours_per_month, bursty_gsu, p_fail, params, 0.12)
-
-    assert steady_result.base_rent_monthly > 0
-    assert bursty_result.base_rent_monthly > 0
-    # A bursty lessee wears the GPU faster, so its effective rent (base + reserve*GSU)
-    # should be at least as high as the steady lessee's, on average over the term.
-    assert np.mean(bursty_result.effective_rent_per_month) >= np.mean(steady_result.effective_rent_per_month)
+@pytest.mark.parametrize("q", [0.5, 1.0, 1.6])
+@pytest.mark.parametrize("term", [24, 36])
+def test_pv_round_trip_returns_cost(q, term):
+    inp = _inputs(term)
+    p = price_archetype(inp, q)
+    pv = pv_of_lease(inp, p["B"], p["r"], p["gsu_month"], p["ev_T"])
+    assert pv == pytest.approx(inp.cost, abs=1e-6)
 
 
-def test_market_value_dcf_positive_and_monotonic_in_rate():
-    low = market_value_dcf(100.0, 600.0, 24, 0.12)
-    high = market_value_dcf(200.0, 600.0, 24, 0.12)
-    assert 0 < low < high
+def test_reserve_rate_positive():
+    inp = _inputs()
+    for q in (0.3, 1.0, 2.0):
+        assert price_archetype(inp, q)["r"] > 0
+
+
+def test_analytic_derivative_matches_finite_difference():
+    inp = _inputs()
+    g, eps = 22_000.0, 1e-2
+    fd = (expected_residual(inp.m_T, g + eps, inp.model) - expected_residual(inp.m_T, g - eps, inp.model)) / (2 * eps)
+    assert float(d_expected_residual_dg(inp.m_T, g, inp.model)) == pytest.approx(float(fd), rel=1e-6)
+    assert reserve_rate(inp, g) > 0
+
+
+def test_effective_cost_ordered_cool_flat_hot():
+    inp = _inputs()
+    book = price_book(inp, {"cool": 0.7, "mid": 1.0, "hot": 1.4}, {"cool": 0.3, "mid": 0.4, "hot": 0.3})
+    pa = book["per_archetype"]
+    assert pa["cool"]["effective_m"] < book["flat"] < pa["hot"]["effective_m"]
+    assert pa["cool"]["diff_term"] > 0 > pa["hot"]["diff_term"]
+
+
+def test_titan_mode_golden_matches_shortlist():
+    res = json.loads((ROOT / "analysis" / "out" / "results.json").read_text())
+    surv = res["survival_by_cage"]
+    pf = {c: 1 - surv[c]["surv_3y"] for c in ("0", "1", "2")}
+    w = {c: surv[c]["n_gpus"] for c in ("0", "1", "2")}
+    rents = titan_mode_rents(pf, w)
+    for c, target in (("0", 790), ("1", 803), ("2", 827), ("flat", 810)):
+        assert rents[c] == pytest.approx(target, abs=1.0)
+    # and to the cent against the shortlist's own computation
+    for c in ("0", "1", "2"):
+        assert rents[c] == pytest.approx(res["pricing"][c]["rent"], abs=1e-6)
+    assert rents["flat"] == pytest.approx(res["pricing"]["flat"]["rent"], abs=1e-6)
+
+
+def test_more_wear_lower_residual():
+    inp = _inputs()
+    ev = expected_residual(inp.m_T, np.array([0.0, 10_000.0, 30_000.0]), inp.model)
+    assert ev[0] > ev[1] > ev[2] > 0

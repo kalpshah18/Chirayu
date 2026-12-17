@@ -1,36 +1,41 @@
-# Lessee archetypes used by risk/book.py.
-# gsu_per_hour_* is filled in by wear/profiles.ipynb from MIT Supercloud job clusters
-# (see IMPLEMENTATION PLAN.md §6.6). Until that notebook has run on the real extract,
-# these are placeholder distributions drawn from the same shape the clustering is
-# expected to produce (steady jobs run cooler and less bursty than short jobs).
-
-archetypes:
-  steady_training:
-    description: "Long, steady large-model training runs: high mean utilization, low burstiness."
-    source: "MIT Supercloud labelled job cluster, dominant job type to be named after profiles.ipynb runs"
-    gsu_per_hour_mean: 0.85
-    gsu_per_hour_std: 0.10
-  bursty_experimentation:
-    description: "Short, bursty interactive/experimentation jobs: high cycling, higher peak temperature variance."
-    source: "MIT Supercloud labelled job cluster"
-    gsu_per_hour_mean: 1.25
-    gsu_per_hour_std: 0.30
-  inference_serving:
-    description: "Inference serving: moderate, flat utilization with occasional load spikes."
-    source: "MIT Supercloud labelled job cluster"
-    gsu_per_hour_mean: 0.70
-    gsu_per_hour_std: 0.08
+# Lessees of the synthetic book (PLAN §5 C1/C3). Each lessee points to an archetype id in
+# artifacts/archetypes.json (built by wear/archetypes.py from MIT Supercloud job traces);
+# GSU/h distributions are never typed here by hand.
 
 lessees:
   lessee_a:
-    name: "Indian AI cloud — training-heavy"
-    archetype: steady_training
-    n_gpus: 220
+    name:
+      value: "Indian AI cloud A: training-heavy"
+      assumption: true
+    archetype:
+      value: steady
+      source: "artifacts/archetypes.json#steady"
+    n_gpus:
+      value: 220
+      range: [100, 300]
+      assumption: true
   lessee_b:
-    name: "Indian AI cloud — research/experimentation"
-    archetype: bursty_experimentation
-    n_gpus: 150
+    name:
+      value: "Indian AI cloud B: research and experimentation"
+      assumption: true
+    archetype:
+      value: bursty
+      source: "artifacts/archetypes.json#bursty"
+    n_gpus:
+      value: 150
+      range: [50, 250]
+      assumption: true
   lessee_c:
-    name: "Indian AI cloud — inference-as-a-service"
-    archetype: inference_serving
-    n_gpus: 130
+    name:
+      value: "Indian AI cloud C: inference-as-a-service"
+      assumption: true
+    archetype:
+      value: light
+      source: "artifacts/archetypes.json#light"
+    n_gpus:
+      value: 130
+      range: [50, 250]
+      assumption: true
+
+# Condition order used by the value-of-data "adverse" book (cool / middle / hot): archetypes
+# sorted by mean H100 GSU/h; the lessees' archetypes are light < steady < bursty.

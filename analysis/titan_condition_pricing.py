@@ -19,6 +19,7 @@ import json
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -78,6 +79,7 @@ def survival(d: pd.DataFrame) -> dict:
     ax.legend(frameon=False, loc="lower left", fontsize=7.5)
     fig.tight_layout()
     fig.savefig(OUT / "km_by_cage.pdf")
+    fig.savefig(OUT / "km_by_cage.png", dpi=300)
     plt.close(fig)
     return res
 
@@ -232,6 +234,10 @@ def main():
                         "n_leases": N_LEASES, "n_paths": N_PATHS, "seed": SEED},
     }
     (OUT / "results.json").write_text(json.dumps(results, indent=2, default=float))
+    # the finale cites these numbers from artifacts/ (PLAN §2.4), with a meta block
+    from tools.artifacts import write_artifact
+    write_artifact("titan_condition.json", json.loads(json.dumps(results, default=float)), seed=SEED,
+                   inputs=["data/public/titan/gc_summary_loc.csv"])
     print(json.dumps(results, indent=2, default=float))
 
 

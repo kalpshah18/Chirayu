@@ -1,0 +1,1508 @@
+{
+  "model_version": "paired-cashflow-v1",
+  "configuration": {
+    "version": "paired-cashflow-v1",
+    "term_months": 36,
+    "observation_month": 12,
+    "pricing_seed": 2026121501,
+    "evaluation_seed": 2026121502,
+    "bootstrap_seed": 2026121503,
+    "pricing_paths": 20000,
+    "evaluation_paths": 20000,
+    "sensitivity_paths": 8000,
+    "bootstrap_replicates": 250,
+    "escrow_multiple": 1.5,
+    "cover_strike_usd": 12000,
+    "cover_limit_usd": 12000,
+    "condition_strengths": [
+      0,
+      0.5,
+      1,
+      1.5
+    ],
+    "market_residual_fractions": [
+      0.25,
+      0.4,
+      0.55
+    ],
+    "market_credit_stress_rho": 0.7,
+    "worked_lease_gsu": 10000,
+    "review_events_per_1000_node_days": [
+      1,
+      5,
+      20
+    ],
+    "review_detection_fractions": [
+      0.25,
+      0.45
+    ],
+    "review_loss_usd_per_event": [
+      50,
+      250
+    ],
+    "review_mitigation_fraction": 0.5,
+    "review_cost_usd": [
+      5,
+      25
+    ]
+  },
+  "inputs_sha256": {
+    "configs/finale_validation.json": "35718d17e81650a10d9265f3b3908e9167cd5fa56361b727f7a98a4e583e3aa0",
+    "configs/lessees.yaml": "b5a0de557cfb6e3561203a7097afb32e1adf07c1f339f2ad5901072fc073215c",
+    "configs/risk_params.yaml": "be6075e922ae07d3348b99fa3a2fa0bf6042a47eb7b84e3eb811de893b5a4612",
+    "configs/wear_params.yaml": "f21d0607fc87051a2659626d7c83b4ebbd7ca22e424923cb90e88085377d71d6",
+    "artifacts/archetypes.json": "4e962362a4ffc6b3f0d9557ab7ccc81dcf3c55c48312d534db01fcc3f4afe7c9",
+    "artifacts/calibration/titan_aft.json": "0e11d82f6a324a2dd9f9ef51c0ade27589fd822869d851f264513a5f66c092c1",
+    "artifacts/calibration/market.json": "86b57988c8e5f76a40061050ec9b3e86e73b882f2434e1708626d4aace598ed5",
+    "artifacts/structuring.json": "a69108e7040c14c6a738a69262f46f751a50cf933e421f5d57244d58c0e16780",
+    "artifacts/pricer.json": "c39531fb29faec1575e13500391f52b19981a92cb6dd6dc5c7e85867fda66453",
+    "artifacts/book.json": "2799c9cf6b46a92db7c57f566111785b029c67abce73a72d5f256fc8632b1ffe",
+    "artifacts/tamper/summary.json": "0b9bca18dd058e56903018f9717ebb3826179ecd023192b47680fbff6981e152",
+    "artifacts/tamper/tuning_grid.csv": "b8c5f61d172e532291ee3df96602befa150ff795da7eb4c5b5cc729dfcca170e",
+    "artifacts/tamper/per_event.parquet": "274b9721040a716563e028003bae0f14f9454cd2e6510c53f7fa56c8c47456d9",
+    "artifacts/tamper/per_node.parquet": "688c9296a9b0d0d355b89a7885d89928fe20a0891c79c47c02b57a834aea2e3f",
+    "artifacts/tamper/split.json": "a682d25b5fc07ea2e8bf3b963b9f0ce9d87bf63b95f1f2ce2191a6a6219427e0",
+    "analysis/finale_validation.py": "e50a05a21b06c9568e7cc3610d91952b8d7689ca27e3da8acec5013c2fa63c78",
+    "risk/paired_cashflows.py": "5cc4f228b4f4d2b3cfcf6436fa8f8b502b3b4ae85f0c15ccc3cbe7fdd2418718",
+    "eval/tamper_eval.py": "724a4ea4adbbbe2c032b26c66b6acfbcdaae6dbaf03a2c0dfa4debc1bd356c71",
+    "risk/hazard.py": "544bd0d148eee41cca8bfdfdf103f53c07c036b0113d79a179d3beecdf2406db",
+    "risk/market.py": "ab74537a5e52e5cbcf6089439812d6dc6316967b080211ad40502eb6374f214b",
+    "risk/montecarlo.py": "0d1be358675ba9641660f625584d8cb2de4f7f1bf43b09c62f98b92de5187aff",
+    "risk/pricing.py": "5235831b4a782a30055c78b23f1b958e90946a04a4ae9bc5c0e98250a7fd79ce",
+    "risk/residual.py": "503af52443b1e7ebf8c36b76cd33a1afb88c0f2754d1b760d5d0f952f0bc03a4",
+    "ledger/divergence.py": "c267b7b918be7767f4f2feb35315536510e1536c0d1201a9afe1bebdab67a02a"
+  },
+  "model_inputs": {
+    "term": 36,
+    "observe": 12,
+    "cost": 30000.0,
+    "tariff": 0.22662703484449193,
+    "deposit": 347.91056896059297,
+    "cover_strike": 12000,
+    "cover_limit": 12000,
+    "nominal_hurdle_pct": 12.0,
+    "effective_hurdle_pct": 12.682503013196978,
+    "annual_pd": 0.02,
+    "market_credit_rho": 0.3,
+    "repo_cost_fraction": 0.1,
+    "residual_fraction": 0.4,
+    "resale_discount_per_gsu": 1.116e-05,
+    "salvage_fraction_of_market": 0.05,
+    "weibull_shape": 4.04656062388684,
+    "weibull_scale_gsu": 40350.1470082787,
+    "senior_exceedance_probability": 0.005,
+    "monthly_utilized_hours": 620.5,
+    "monthly_noise_sigma": 0.15
+  },
+  "portfolio": {
+    "leases": 500,
+    "purchase_cost_usd": 15000000.0,
+    "obligors": [
+      {
+        "id": "lessee_a",
+        "leases": 220,
+        "cost_share": 0.44,
+        "workload": "steady"
+      },
+      {
+        "id": "lessee_b",
+        "leases": 150,
+        "cost_share": 0.3,
+        "workload": "bursty"
+      },
+      {
+        "id": "lessee_c",
+        "leases": 130,
+        "cost_share": 0.26,
+        "workload": "light"
+      }
+    ]
+  },
+  "definitions": {
+    "mean_pct": "Mean positive pool cash-flow shortfall at origination as percent of purchase cost.",
+    "signed_gap": "Purchase cost less discounted receipts, with surplus allowed to offset shortfall.",
+    "p95_pct": "95th percentile of positive pool shortfall, percent of purchase cost.",
+    "p99_pct": "99th percentile of positive pool shortfall, percent of purchase cost.",
+    "es99_pct": "Mean of the largest ceil(1% of paths) pool shortfalls, percent of purchase cost.",
+    "advance_pct": "100 \u00d7 clip(1 \u2212 Q(1 \u2212 pi) / pool purchase cost, 0, 1); illustrative, not a credit limit.",
+    "return": "Annual effective IRR on average modeled cash flows, before tax, funding, and service costs.",
+    "paid_usd_per_gpu": "Average nominal rent plus deposits less refunds over the simulated lease.",
+    "bootstrap": "Paired path bootstrap 2.5th\u201397.5th percentiles; pricing fixed, captures simulation error only."
+  },
+  "historical_outputs": {
+    "status": "Legacy diagnostic, uses distinct residual targets and a different loss definition.",
+    "same_mix": {
+      "flat_representative": {
+        "el": 1156297.7563994564,
+        "var99": 3789779.8956304966,
+        "cvar99": 4246930.912844208,
+        "el_pct_pool": 7.708651709329709,
+        "var99_pct_pool": 25.26519930420331,
+        "cvar99_pct_pool": 28.31287275229472,
+        "el_pct_residual": 33.98658235006121,
+        "var99_pct_residual": 111.39143512006974,
+        "ce": 0.27597900949282456,
+        "advance": 0.7240209905071755
+      },
+      "condition_representative": {
+        "el": 880703.1579995628,
+        "var99": 3824093.544510428,
+        "cvar99": 4261433.821051714,
+        "el_pct_pool": 5.871354386663752,
+        "var99_pct_pool": 25.49395696340285,
+        "cvar99_pct_pool": 28.409558807011425,
+        "el_pct_residual": 25.88614415245024,
+        "var99_pct_residual": 112.4000020284933,
+        "ce": 0.27704706228227266,
+        "advance": 0.7229529377177273
+      }
+    },
+    "residual_cover_different_exposures": {
+      "flat_per_gpu": 1759.6291990473414,
+      "condition_per_gpu": 1298.054096743613,
+      "note": "Same portfolio mix, each contract's own modeled residual and reserve terms, residual only."
+    },
+    "worked_quotes": {
+      "light": {
+        "id": "light",
+        "name": "Light load",
+        "gsu_h": 0.41442105729514556,
+        "gsu_month": 257.14826605163785,
+        "g_T": 9257.337577858962,
+        "p_fail_T": 0.00258364789536214,
+        "ev_T": 10795.737433329585,
+        "B": 722.0910021587713,
+        "r": 0.09225299923466328,
+        "reserve_m": 23.722698791256736,
+        "effective_m": 745.8137009500281,
+        "flat": 838.4689906604785,
+        "diff_m": 92.65528971045046,
+        "diff_term": 3335.5904295762166,
+        "saturated": false
+      },
+      "steady_heavy": {
+        "id": "steady_heavy",
+        "name": "Heavy steady training",
+        "gsu_h": 1.1808416297389508,
+        "gsu_month": 732.712231253019,
+        "g_T": 26377.640325108685,
+        "p_fail_T": 0.1639336434022236,
+        "ev_T": 7572.76796044227,
+        "B": 679.8338036454893,
+        "r": 0.1921612649003073,
+        "reserve_m": 140.79890916550661,
+        "effective_m": 820.6327128109959,
+        "flat": 838.4689906604785,
+        "diff_m": 17.8362778494826,
+        "diff_term": 642.1060025813736,
+        "saturated": false
+      }
+    },
+    "mixed_term_book": {
+      "el_pct": 5.87638818357803,
+      "var99_pct": 26.749002283633104,
+      "advance": 0.7135937917744675,
+      "n_paths": 20000
+    }
+  },
+  "lease_credit_diagnostic": {
+    "scenarios": {
+      "flat": {
+        "mean_pct": 4.228989735999169,
+        "p95_pct": 15.789908827674989,
+        "p99_pct": 21.02148574824542,
+        "es99_pct": 24.181949755722762,
+        "advance_pct": 76.73890849080666,
+        "mean_signed_gap_pct": 0.15991082391273587,
+        "pricing_npv_usd": 0.0,
+        "base_rent_usd_month": 822.400675948932,
+        "monthly_escrow_usd": 0.0,
+        "paid_usd_per_gpu": 28703.16612839406,
+        "paid_pv_usd_per_gpu": 24048.345445699753,
+        "escrow_contributed_usd_per_gpu": 0.0,
+        "refunded_usd_per_gpu": 0.0,
+        "retained_usd_per_gpu": 0.0,
+        "irr_expected_receipts_pct": 12.576721948055885
+      },
+      "information": {
+        "mean_pct": 4.228989735999169,
+        "p95_pct": 15.789908827674989,
+        "p99_pct": 21.02148574824542,
+        "es99_pct": 24.181949755722762,
+        "advance_pct": 76.73890849080666,
+        "mean_signed_gap_pct": 0.15991082391273587,
+        "pricing_npv_usd": 0.0,
+        "base_rent_usd_month": 822.400675948932,
+        "monthly_escrow_usd": 0.0,
+        "paid_usd_per_gpu": 28703.16612839406,
+        "paid_pv_usd_per_gpu": 24048.345445699753,
+        "escrow_contributed_usd_per_gpu": 0.0,
+        "refunded_usd_per_gpu": 0.0,
+        "retained_usd_per_gpu": 0.0,
+        "irr_expected_receipts_pct": 12.576721948055885
+      },
+      "pooled_escrow": {
+        "mean_pct": 4.215324045938819,
+        "p95_pct": 15.697178541309837,
+        "p99_pct": 20.87452813282345,
+        "es99_pct": 23.987321172085338,
+        "advance_pct": 76.9336084782497,
+        "mean_signed_gap_pct": 0.15993405010484843,
+        "pricing_npv_usd": 0.0,
+        "base_rent_usd_month": 628.2095483448675,
+        "monthly_escrow_usd": 347.91056896059297,
+        "paid_usd_per_gpu": 30020.678473095708,
+        "paid_pv_usd_per_gpu": 25704.124037466743,
+        "escrow_contributed_usd_per_gpu": 12142.663729182175,
+        "refunded_usd_per_gpu": 4047.554576394058,
+        "retained_usd_per_gpu": 8095.109152788116,
+        "irr_expected_receipts_pct": 12.59208396409198
+      },
+      "conditional_escrow": {
+        "mean_pct": 4.221259094232712,
+        "p95_pct": 15.74370489631781,
+        "p99_pct": 20.899000740678417,
+        "es99_pct": 24.072662603134912,
+        "advance_pct": 76.78432609422683,
+        "mean_signed_gap_pct": 0.16235615743759935,
+        "pricing_npv_usd": 0.0,
+        "base_rent_usd_month": 691.7249610838505,
+        "monthly_escrow_usd": 347.91056896059297,
+        "paid_usd_per_gpu": 29588.704877294498,
+        "paid_pv_usd_per_gpu": 25703.39740526692,
+        "escrow_contributed_usd_per_gpu": 12142.663729182175,
+        "refunded_usd_per_gpu": 6696.322852546131,
+        "retained_usd_per_gpu": 5446.340876636042,
+        "irr_expected_receipts_pct": 12.586131902078712
+      }
+    },
+    "forecast": {
+      "pooled": {
+        "mae_usd": 4406.829605041892,
+        "rmse_usd": 5602.122547705432
+      },
+      "condition": {
+        "mae_usd": 3415.3189125413874,
+        "rmse_usd": 4571.220724655987
+      }
+    },
+    "fixed_cover_premium_usd_per_gpu": {
+      "flat": 4457.523802947102,
+      "conditional_escrow": 4457.523802947102
+    },
+    "default_rate_cost_weighted": 0.0588041,
+    "physical_failure_rate_at_maturity": 0.2473558,
+    "diagnostic_standalone_cohort_base_rent_usd_month": {
+      "steady": 680.1828386300454,
+      "bursty": 705.7570569083022,
+      "light": 695.0657465838783
+    },
+    "paired_bootstrap_95_pct_point": {
+      "conditional_escrow_minus_flat": {
+        "mean_pct": [
+          -0.009279959192632891,
+          -0.005875797716192887
+        ],
+        "p95_pct": [
+          -0.13077508242350366,
+          -0.010204501563073575
+        ],
+        "p99_pct": [
+          -0.22583170218815435,
+          0.009113117244107159
+        ],
+        "es99_pct": [
+          -0.1338027952424124,
+          -0.08078990054007429
+        ],
+        "advance_pct": [
+          -0.05270276351347718,
+          0.257025134595772
+        ]
+      },
+      "pooled_escrow_minus_flat": {
+        "mean_pct": [
+          -0.014161671077639748,
+          -0.013147317030540173
+        ],
+        "p95_pct": [
+          -0.11502526144644279,
+          -0.07447033843573334
+        ],
+        "p99_pct": [
+          -0.21953927569976414,
+          -0.1188471036751638
+        ],
+        "es99_pct": [
+          -0.20182971121965193,
+          -0.18526358421580014
+        ],
+        "advance_pct": [
+          0.14129265408153913,
+          0.2655208397845062
+        ]
+      },
+      "conditional_escrow_minus_pooled_escrow": {
+        "mean_pct": [
+          0.004156915823001905,
+          0.007875220601710286
+        ],
+        "p95_pct": [
+          -0.03206969179205723,
+          0.08817615640144628
+        ],
+        "p99_pct": [
+          -0.05691954427863273,
+          0.19175504082412942
+        ],
+        "es99_pct": [
+          0.05972422564279985,
+          0.11154912902112031
+        ],
+        "advance_pct": [
+          -0.22730598923908119,
+          0.050510018520467534
+        ]
+      }
+    }
+  },
+  "main_obligor_case": {
+    "scenarios": {
+      "flat": {
+        "mean_pct": 4.267275579196278,
+        "p95_pct": 16.087855177775577,
+        "p99_pct": 24.89286578074524,
+        "es99_pct": 30.41800885859533,
+        "advance_pct": 71.23345988777521,
+        "mean_signed_gap_pct": 0.17815060468504038,
+        "pricing_npv_usd": 0.0,
+        "base_rent_usd_month": 822.1665775672685,
+        "monthly_escrow_usd": 0.0,
+        "paid_usd_per_gpu": 28685.660739792853,
+        "paid_pv_usd_per_gpu": 24034.40218845244,
+        "escrow_contributed_usd_per_gpu": 0.0,
+        "refunded_usd_per_gpu": 0.0,
+        "retained_usd_per_gpu": 0.0,
+        "irr_expected_receipts_pct": 12.564632312082805
+      },
+      "information": {
+        "mean_pct": 4.267275579196278,
+        "p95_pct": 16.087855177775577,
+        "p99_pct": 24.89286578074524,
+        "es99_pct": 30.41800885859533,
+        "advance_pct": 71.23345988777521,
+        "mean_signed_gap_pct": 0.17815060468504038,
+        "pricing_npv_usd": 0.0,
+        "base_rent_usd_month": 822.1665775672685,
+        "monthly_escrow_usd": 0.0,
+        "paid_usd_per_gpu": 28685.660739792853,
+        "paid_pv_usd_per_gpu": 24034.40218845244,
+        "escrow_contributed_usd_per_gpu": 0.0,
+        "refunded_usd_per_gpu": 0.0,
+        "retained_usd_per_gpu": 0.0,
+        "irr_expected_receipts_pct": 12.564632312082805
+      },
+      "pooled_escrow": {
+        "mean_pct": 4.250754822480657,
+        "p95_pct": 15.968291958054982,
+        "p99_pct": 24.598776953100327,
+        "es99_pct": 30.011796954720044,
+        "advance_pct": 71.65739609030119,
+        "mean_signed_gap_pct": 0.17700393054670532,
+        "pricing_npv_usd": 0.0,
+        "base_rent_usd_month": 627.9802251329462,
+        "monthly_escrow_usd": 347.91056896059297,
+        "paid_usd_per_gpu": 30002.911082949537,
+        "paid_pv_usd_per_gpu": 25689.725845117948,
+        "escrow_contributed_usd_per_gpu": 12138.713517791137,
+        "refunded_usd_per_gpu": 4046.237839263713,
+        "retained_usd_per_gpu": 8092.475678527425,
+        "irr_expected_receipts_pct": 12.582409672785461
+      },
+      "conditional_escrow": {
+        "mean_pct": 4.255747509194211,
+        "p95_pct": 16.16315150935949,
+        "p99_pct": 25.060262963993715,
+        "es99_pct": 30.245836768894954,
+        "advance_pct": 71.09688900610031,
+        "mean_signed_gap_pct": 0.17739025168834233,
+        "pricing_npv_usd": 3.725290298461914e-09,
+        "base_rent_usd_month": 691.4888601114138,
+        "monthly_escrow_usd": 347.91056896059297,
+        "paid_usd_per_gpu": 29572.13665330279,
+        "paid_pv_usd_per_gpu": 25689.60994877545,
+        "escrow_contributed_usd_per_gpu": 12138.713517791137,
+        "refunded_usd_per_gpu": 6692.849310632836,
+        "retained_usd_per_gpu": 5445.864207158299,
+        "irr_expected_receipts_pct": 12.577186692187508
+      }
+    },
+    "forecast": {
+      "pooled": {
+        "mae_usd": 4406.829605041892,
+        "rmse_usd": 5602.122547705432
+      },
+      "condition": {
+        "mae_usd": 3415.3189125413874,
+        "rmse_usd": 4571.220724655987
+      }
+    },
+    "fixed_cover_premium_usd_per_gpu": {
+      "flat": 4457.523802947102,
+      "conditional_escrow": 4457.523802947102
+    },
+    "default_rate_cost_weighted": 0.059004,
+    "physical_failure_rate_at_maturity": 0.2473558,
+    "diagnostic_standalone_cohort_base_rent_usd_month": {
+      "steady": 679.8787203803589,
+      "bursty": 705.4477974623571,
+      "light": 695.0368704590921
+    },
+    "paired_bootstrap_95_pct_point": {
+      "conditional_escrow_minus_flat": {
+        "mean_pct": [
+          -0.017746789746574666,
+          -0.005728613199160626
+        ],
+        "p95_pct": [
+          -0.12448662642133654,
+          0.16868864847073645
+        ],
+        "p99_pct": [
+          -0.2498164854870678,
+          0.3643248557112267
+        ],
+        "es99_pct": [
+          -0.3556144878994906,
+          -0.018873773857447398
+        ],
+        "advance_pct": [
+          -0.6042324223314235,
+          0.40735876489004647
+        ]
+      },
+      "pooled_escrow_minus_flat": {
+        "mean_pct": [
+          -0.017974638034617962,
+          -0.015254383377480063
+        ],
+        "p95_pct": [
+          -0.2211736798865699,
+          -0.08871061854497236
+        ],
+        "p99_pct": [
+          -0.4279136234831789,
+          -0.2186134897992293
+        ],
+        "es99_pct": [
+          -0.4352736848372573,
+          -0.38624103455835634
+        ],
+        "advance_pct": [
+          0.1259457891333245,
+          0.5658915136802275
+        ]
+      },
+      "conditional_escrow_minus_pooled_escrow": {
+        "mean_pct": [
+          -0.001023967425061012,
+          0.011220937604500693
+        ],
+        "p95_pct": [
+          0.04330222954711749,
+          0.3405502767227594
+        ],
+        "p99_pct": [
+          0.08808411223792076,
+          0.6858852159549761
+        ],
+        "es99_pct": [
+          0.05187694086497388,
+          0.38215574134094493
+        ],
+        "advance_pct": [
+          -0.9692612721499352,
+          0.039127115646081734
+        ]
+      }
+    },
+    "tail_paths": {
+      "flat": {
+        "paths": 200,
+        "default_in_any_obligor_share": 1.0,
+        "market_bottom_decile_share": 0.85,
+        "mean_defaulted_cost_share": 0.6184
+      },
+      "conditional_escrow": {
+        "paths": 200,
+        "default_in_any_obligor_share": 1.0,
+        "market_bottom_decile_share": 0.875,
+        "mean_defaulted_cost_share": 0.6056
+      }
+    },
+    "worked_lease": {
+      "term_months": 36,
+      "asset_cost_usd": 30000.0,
+      "flat_monthly_usd": 822.1665775672685,
+      "rent_monthly_usd": 691.4888601114138,
+      "deposit_monthly_usd": 347.91056896059297,
+      "tariff_usd_per_gsu": 0.22662703484449193,
+      "example_ending_gsu": 10000,
+      "deposit_total_usd": 12524.780482581347,
+      "retained_usd": 2266.2703484449194,
+      "refund_usd": 10258.510134136428,
+      "total_paid_usd": 27159.869312455816,
+      "flat_total_paid_usd": 29597.996792421665
+    },
+    "label": "Synthetic 36-month matched portfolio \u00b7 three obligors"
+  },
+  "obligor_market_stress": {
+    "scenarios": {
+      "flat": {
+        "mean_pct": 4.310840109316693,
+        "p95_pct": 18.309340748516632,
+        "p99_pct": 31.214431188344115,
+        "es99_pct": 38.08715617139716,
+        "advance_pct": 63.482806911714526,
+        "mean_signed_gap_pct": 0.17232033936161525,
+        "pricing_npv_usd": 0.0,
+        "base_rent_usd_month": 822.3172198088181,
+        "monthly_escrow_usd": 0.0,
+        "paid_usd_per_gpu": 28706.23235507948,
+        "paid_pv_usd_per_gpu": 24051.40233083634,
+        "escrow_contributed_usd_per_gpu": 0.0,
+        "refunded_usd_per_gpu": 0.0,
+        "retained_usd_per_gpu": 0.0,
+        "irr_expected_receipts_pct": 12.568724159551167
+      },
+      "information": {
+        "mean_pct": 4.310840109316693,
+        "p95_pct": 18.309340748516632,
+        "p99_pct": 31.214431188344115,
+        "es99_pct": 38.08715617139716,
+        "advance_pct": 63.482806911714526,
+        "mean_signed_gap_pct": 0.17232033936161525,
+        "pricing_npv_usd": 0.0,
+        "base_rent_usd_month": 822.3172198088181,
+        "monthly_escrow_usd": 0.0,
+        "paid_usd_per_gpu": 28706.23235507948,
+        "paid_pv_usd_per_gpu": 24051.40233083634,
+        "escrow_contributed_usd_per_gpu": 0.0,
+        "refunded_usd_per_gpu": 0.0,
+        "retained_usd_per_gpu": 0.0,
+        "irr_expected_receipts_pct": 12.568724159551167
+      },
+      "pooled_escrow": {
+        "mean_pct": 4.293128925278542,
+        "p95_pct": 18.07366559674064,
+        "p99_pct": 30.657735728820057,
+        "es99_pct": 37.52298821693442,
+        "advance_pct": 64.06339396996536,
+        "mean_signed_gap_pct": 0.17152629242836626,
+        "pricing_npv_usd": 0.0,
+        "base_rent_usd_month": 628.1313999898508,
+        "monthly_escrow_usd": 347.91056896059297,
+        "paid_usd_per_gpu": 30024.20446003052,
+        "paid_pv_usd_per_gpu": 25707.669734131334,
+        "escrow_contributed_usd_per_gpu": 12145.193352138029,
+        "refunded_usd_per_gpu": 4048.3977840460107,
+        "retained_usd_per_gpu": 8096.7955680920195,
+        "irr_expected_receipts_pct": 12.585686505076508
+      },
+      "conditional_escrow": {
+        "mean_pct": 4.297602297447594,
+        "p95_pct": 18.187170954019958,
+        "p99_pct": 30.99776505475754,
+        "es99_pct": 37.66721010559657,
+        "advance_pct": 64.14870006717534,
+        "mean_signed_gap_pct": 0.17211669499350832,
+        "pricing_npv_usd": -3.725290298461914e-09,
+        "base_rent_usd_month": 691.6256015319404,
+        "monthly_escrow_usd": 347.91056896059297,
+        "paid_usd_per_gpu": 29593.208160893675,
+        "paid_pv_usd_per_gpu": 25707.492613361796,
+        "escrow_contributed_usd_per_gpu": 12145.193352138029,
+        "refunded_usd_per_gpu": 6695.9101170939775,
+        "retained_usd_per_gpu": 5449.283235044056,
+        "irr_expected_receipts_pct": 12.580514245773935
+      }
+    },
+    "forecast": {
+      "pooled": {
+        "mae_usd": 4406.829605041892,
+        "rmse_usd": 5602.122547705432
+      },
+      "condition": {
+        "mae_usd": 3415.3189125413874,
+        "rmse_usd": 4571.220724655987
+      }
+    },
+    "fixed_cover_premium_usd_per_gpu": {
+      "flat": 4457.523802947102,
+      "conditional_escrow": 4457.523802947102
+    },
+    "default_rate_cost_weighted": 0.059264,
+    "physical_failure_rate_at_maturity": 0.2473558,
+    "diagnostic_standalone_cohort_base_rent_usd_month": {
+      "steady": 679.9512095038241,
+      "bursty": 705.9469177217857,
+      "light": 694.8601732337667
+    },
+    "paired_bootstrap_95_pct_point": {
+      "conditional_escrow_minus_flat": {
+        "mean_pct": [
+          -0.019190458852076087,
+          -0.007980309576804578
+        ],
+        "p95_pct": [
+          -0.35332304626543515,
+          0.0864795389629487
+        ],
+        "p99_pct": [
+          -0.6709099807962116,
+          0.253448517012599
+        ],
+        "es99_pct": [
+          -0.576736539830212,
+          -0.274605616300969
+        ],
+        "advance_pct": [
+          -0.31160949520549314,
+          1.1616720192212842
+        ]
+      },
+      "pooled_escrow_minus_flat": {
+        "mean_pct": [
+          -0.0191636498220789,
+          -0.016157870942750962
+        ],
+        "p95_pct": [
+          -0.3461814600502914,
+          -0.18075236411209408
+        ],
+        "p99_pct": [
+          -0.6871128114645373,
+          -0.3075526184837642
+        ],
+        "es99_pct": [
+          -0.5853374366161118,
+          -0.5379664714215471
+        ],
+        "advance_pct": [
+          0.36971788844063697,
+          0.7118819053665106
+        ]
+      },
+      "conditional_escrow_minus_pooled_escrow": {
+        "mean_pct": [
+          -0.0009683551147230627,
+          0.009821782188538264
+        ],
+        "p95_pct": [
+          -0.09488297595110326,
+          0.33188445607386324
+        ],
+        "p99_pct": [
+          -0.1628358679264177,
+          0.6882307103088752
+        ],
+        "es99_pct": [
+          -0.02384775955724389,
+          0.2931393591436836
+        ],
+        "advance_pct": [
+          -0.8436902319424984,
+          0.5631929211115598
+        ]
+      }
+    },
+    "tail_paths": {
+      "flat": {
+        "paths": 200,
+        "default_in_any_obligor_share": 1.0,
+        "market_bottom_decile_share": 0.99,
+        "mean_defaulted_cost_share": 0.8553
+      },
+      "conditional_escrow": {
+        "paths": 200,
+        "default_in_any_obligor_share": 1.0,
+        "market_bottom_decile_share": 0.99,
+        "mean_defaulted_cost_share": 0.8551
+      }
+    }
+  },
+  "condition_sensitivity": {
+    "by_wear": [
+      {
+        "resale_multiplier": 0,
+        "failure_multiplier": 0,
+        "market_residual": 0.4,
+        "flat": {
+          "mean_pct": 5.801317302940756,
+          "p99_pct": 28.77254970309594,
+          "es99_pct": 33.654252685351125,
+          "advance_pct": 68.05129778827936
+        },
+        "full": {
+          "mean_pct": 5.7847014883432895,
+          "p99_pct": 28.97208804465372,
+          "es99_pct": 33.64432958215253,
+          "advance_pct": 67.91754888655397
+        },
+        "full_minus_flat_pp": {
+          "mean_pct": -0.016615814597466638,
+          "p99_pct": 0.19953834155777983,
+          "es99_pct": -0.009923103198595129,
+          "advance_pct": -0.133748901725383
+        },
+        "full_minus_pooled_pp": {
+          "mean_pct": -0.002966020038547512,
+          "p99_pct": 0.4110190722378846,
+          "es99_pct": 0.37283517904958074
+        },
+        "steady_minus_light_diagnostic_base_rent_usd_month": -67.90992041083939
+      },
+      {
+        "resale_multiplier": 0,
+        "failure_multiplier": 0.5,
+        "market_residual": 0.4,
+        "flat": {
+          "mean_pct": 5.368804656470214,
+          "p99_pct": 27.452766692086577,
+          "es99_pct": 32.48554333559007,
+          "advance_pct": 69.04457122994052
+        },
+        "full": {
+          "mean_pct": 5.350263487321363,
+          "p99_pct": 27.44078372874381,
+          "es99_pct": 32.451053710642775,
+          "advance_pct": 69.27068359326431
+        },
+        "full_minus_flat_pp": {
+          "mean_pct": -0.01854116914885129,
+          "p99_pct": -0.01198296334276705,
+          "es99_pct": -0.034489624947298125,
+          "advance_pct": 0.22611236332379292
+        },
+        "full_minus_pooled_pp": {
+          "mean_pct": -0.00482492903043763,
+          "p99_pct": 0.29528714328411354,
+          "es99_pct": 0.3477219426680662
+        },
+        "steady_minus_light_diagnostic_base_rent_usd_month": -50.30930477694892
+      },
+      {
+        "resale_multiplier": 0,
+        "failure_multiplier": 1,
+        "market_residual": 0.4,
+        "flat": {
+          "mean_pct": 4.933336722555761,
+          "p99_pct": 26.305451797898385,
+          "es99_pct": 31.562662551687936,
+          "advance_pct": 70.0777588339917
+        },
+        "full": {
+          "mean_pct": 4.914422502054684,
+          "p99_pct": 26.385117878049563,
+          "es99_pct": 31.57125571992329,
+          "advance_pct": 70.1634942812641
+        },
+        "full_minus_flat_pp": {
+          "mean_pct": -0.018914220501076606,
+          "p99_pct": 0.07966608015117771,
+          "es99_pct": 0.008593168235353943,
+          "advance_pct": 0.08573544727239835
+        },
+        "full_minus_pooled_pp": {
+          "mean_pct": -0.004835052435131715,
+          "p99_pct": 0.32792256272906073,
+          "es99_pct": 0.3978891821359092
+        },
+        "steady_minus_light_diagnostic_base_rent_usd_month": -46.37941382663871
+      },
+      {
+        "resale_multiplier": 0,
+        "failure_multiplier": 1.5,
+        "market_residual": 0.4,
+        "flat": {
+          "mean_pct": 4.6769356692852195,
+          "p99_pct": 25.77921216016927,
+          "es99_pct": 31.217892826801172,
+          "advance_pct": 70.4090378489522
+        },
+        "full": {
+          "mean_pct": 4.659118772993337,
+          "p99_pct": 26.017568595562842,
+          "es99_pct": 31.31730771061184,
+          "advance_pct": 70.6736210375438
+        },
+        "full_minus_flat_pp": {
+          "mean_pct": -0.017816896291882323,
+          "p99_pct": 0.2383564353935732,
+          "es99_pct": 0.09941488381066677,
+          "advance_pct": 0.264583188591601
+        },
+        "full_minus_pooled_pp": {
+          "mean_pct": -0.0033655633114388905,
+          "p99_pct": 0.5241470276176798,
+          "es99_pct": 0.48912978639054927
+        },
+        "steady_minus_light_diagnostic_base_rent_usd_month": -41.448636367009385
+      },
+      {
+        "resale_multiplier": 0.5,
+        "failure_multiplier": 0,
+        "market_residual": 0.4,
+        "flat": {
+          "mean_pct": 5.030016903917571,
+          "p99_pct": 26.611943610500845,
+          "es99_pct": 31.94349964711699,
+          "advance_pct": 69.76693738850537
+        },
+        "full": {
+          "mean_pct": 5.012621158418274,
+          "p99_pct": 26.71730368476891,
+          "es99_pct": 31.977147358174587,
+          "advance_pct": 69.76354921488827
+        },
+        "full_minus_flat_pp": {
+          "mean_pct": -0.017395745499296567,
+          "p99_pct": 0.10536007426806648,
+          "es99_pct": 0.03364771105759701,
+          "advance_pct": -0.003388173617096868
+        },
+        "full_minus_pooled_pp": {
+          "mean_pct": -0.003107978417050461,
+          "p99_pct": 0.39918126439288315,
+          "es99_pct": 0.4177802466549565
+        },
+        "steady_minus_light_diagnostic_base_rent_usd_month": -49.76406613628717
+      },
+      {
+        "resale_multiplier": 0.5,
+        "failure_multiplier": 0.5,
+        "market_residual": 0.4,
+        "flat": {
+          "mean_pct": 4.8502476316812855,
+          "p99_pct": 26.099006955466294,
+          "es99_pct": 31.46180058375705,
+          "advance_pct": 70.28288766560114
+        },
+        "full": {
+          "mean_pct": 4.8317132195998145,
+          "p99_pct": 26.103161934076848,
+          "es99_pct": 31.474976879313154,
+          "advance_pct": 70.44879219984206
+        },
+        "full_minus_flat_pp": {
+          "mean_pct": -0.018534412081470997,
+          "p99_pct": 0.004154978610554139,
+          "es99_pct": 0.013176295556103668,
+          "advance_pct": 0.16590453424092289
+        },
+        "full_minus_pooled_pp": {
+          "mean_pct": -0.004267132459652601,
+          "p99_pct": 0.32859571373717245,
+          "es99_pct": 0.40160575147950794
+        },
+        "steady_minus_light_diagnostic_base_rent_usd_month": -32.85610032697423
+      },
+      {
+        "resale_multiplier": 0.5,
+        "failure_multiplier": 1,
+        "market_residual": 0.4,
+        "flat": {
+          "mean_pct": 4.524048485892571,
+          "p99_pct": 25.420183661699358,
+          "es99_pct": 30.78337823105887,
+          "advance_pct": 70.92196962204993
+        },
+        "full": {
+          "mean_pct": 4.505530326096206,
+          "p99_pct": 25.231386392771665,
+          "es99_pct": 30.807852598386255,
+          "advance_pct": 70.99997073379696
+        },
+        "full_minus_flat_pp": {
+          "mean_pct": -0.01851815979636484,
+          "p99_pct": -0.18879726892769355,
+          "es99_pct": 0.02447436732738595,
+          "advance_pct": 0.07800111174702806
+        },
+        "full_minus_pooled_pp": {
+          "mean_pct": -0.0039853007802168605,
+          "p99_pct": -0.025031121503658937,
+          "es99_pct": 0.41824704038394245
+        },
+        "steady_minus_light_diagnostic_base_rent_usd_month": -29.425942121489243
+      },
+      {
+        "resale_multiplier": 0.5,
+        "failure_multiplier": 1.5,
+        "market_residual": 0.4,
+        "flat": {
+          "mean_pct": 4.321649990494733,
+          "p99_pct": 25.144224661196557,
+          "es99_pct": 30.564928193298865,
+          "advance_pct": 71.41225766807993
+        },
+        "full": {
+          "mean_pct": 4.303784734954875,
+          "p99_pct": 25.32945621427995,
+          "es99_pct": 30.68564955819269,
+          "advance_pct": 71.59630656982921
+        },
+        "full_minus_flat_pp": {
+          "mean_pct": -0.017865255539858182,
+          "p99_pct": 0.18523155308339412,
+          "es99_pct": 0.12072136489382501,
+          "advance_pct": 0.18404890174927857
+        },
+        "full_minus_pooled_pp": {
+          "mean_pct": -0.003024304629807517,
+          "p99_pct": 0.4949247474081879,
+          "es99_pct": 0.5161753470458237
+        },
+        "steady_minus_light_diagnostic_base_rent_usd_month": -25.224415278206152
+      },
+      {
+        "resale_multiplier": 1,
+        "failure_multiplier": 0,
+        "market_residual": 0.4,
+        "flat": {
+          "mean_pct": 4.488816044917804,
+          "p99_pct": 25.56413505010509,
+          "es99_pct": 30.858793897184444,
+          "advance_pct": 71.05709265186191
+        },
+        "full": {
+          "mean_pct": 4.47150786048032,
+          "p99_pct": 25.619074802452918,
+          "es99_pct": 30.930304726810643,
+          "advance_pct": 71.07294211384077
+        },
+        "full_minus_flat_pp": {
+          "mean_pct": -0.01730818443748383,
+          "p99_pct": 0.054939752347827664,
+          "es99_pct": 0.07151082962619881,
+          "advance_pct": 0.015849461978859836
+        },
+        "full_minus_pooled_pp": {
+          "mean_pct": -0.0025753017427811997,
+          "p99_pct": 0.3358196328063663,
+          "es99_pct": 0.45919660897197545
+        },
+        "steady_minus_light_diagnostic_base_rent_usd_month": -34.24821460015414
+      },
+      {
+        "resale_multiplier": 1,
+        "failure_multiplier": 0.5,
+        "market_residual": 0.4,
+        "flat": {
+          "mean_pct": 4.412445068449335,
+          "p99_pct": 25.343322204556987,
+          "es99_pct": 30.65842223505499,
+          "advance_pct": 71.23104888248473
+        },
+        "full": {
+          "mean_pct": 4.39419415100585,
+          "p99_pct": 25.197085103003843,
+          "es99_pct": 30.7040039318445,
+          "advance_pct": 71.2451261184024
+        },
+        "full_minus_flat_pp": {
+          "mean_pct": -0.018250917443484838,
+          "p99_pct": -0.14623710155314384,
+          "es99_pct": 0.04558169678951174,
+          "advance_pct": 0.014077235917667963
+        },
+        "full_minus_pooled_pp": {
+          "mean_pct": -0.003465465625331454,
+          "p99_pct": 0.16987269406766714,
+          "es99_pct": 0.4397852226268242
+        },
+        "steady_minus_light_diagnostic_base_rent_usd_month": -17.97621308234568
+      },
+      {
+        "resale_multiplier": 1,
+        "failure_multiplier": 1,
+        "market_residual": 0.4,
+        "flat": {
+          "mean_pct": 4.168548418527066,
+          "p99_pct": 24.72876049659897,
+          "es99_pct": 30.170505400034152,
+          "advance_pct": 71.74857242876863
+        },
+        "full": {
+          "mean_pct": 4.150258448862635,
+          "p99_pct": 24.629769473135386,
+          "es99_pct": 30.214030205586617,
+          "advance_pct": 71.88172524930066
+        },
+        "full_minus_flat_pp": {
+          "mean_pct": -0.01828996966443075,
+          "p99_pct": -0.0989910234635829,
+          "es99_pct": 0.043524805552465295,
+          "advance_pct": 0.13315282053203248
+        },
+        "full_minus_pooled_pp": {
+          "mean_pct": -0.0033528995716336496,
+          "p99_pct": 0.159550892851275,
+          "es99_pct": 0.4426758992050921
+        },
+        "steady_minus_light_diagnostic_base_rent_usd_month": -14.980616354073845
+      },
+      {
+        "resale_multiplier": 1,
+        "failure_multiplier": 1.5,
+        "market_residual": 0.4,
+        "flat": {
+          "mean_pct": 4.0092037505139135,
+          "p99_pct": 24.571358989267253,
+          "es99_pct": 30.04529293028313,
+          "advance_pct": 72.2091175636612
+        },
+        "full": {
+          "mean_pct": 3.991458459424266,
+          "p99_pct": 24.70674276391829,
+          "es99_pct": 30.16644092731733,
+          "advance_pct": 72.31583066000297
+        },
+        "full_minus_flat_pp": {
+          "mean_pct": -0.01774529108964762,
+          "p99_pct": 0.1353837746510358,
+          "es99_pct": 0.12114799703419976,
+          "advance_pct": 0.10671309634177817
+        },
+        "full_minus_pooled_pp": {
+          "mean_pct": -0.002556075766158905,
+          "p99_pct": 0.4215259635335542,
+          "es99_pct": 0.517802187262685
+        },
+        "steady_minus_light_diagnostic_base_rent_usd_month": -11.407259797181041
+      },
+      {
+        "resale_multiplier": 1.5,
+        "failure_multiplier": 0,
+        "market_residual": 0.4,
+        "flat": {
+          "mean_pct": 4.058756594999358,
+          "p99_pct": 24.516895965697135,
+          "es99_pct": 30.104933970869393,
+          "advance_pct": 72.14822862741683
+        },
+        "full": {
+          "mean_pct": 4.041321982470449,
+          "p99_pct": 24.706171155253248,
+          "es99_pct": 30.173242648801185,
+          "advance_pct": 71.91011371207301
+        },
+        "full_minus_flat_pp": {
+          "mean_pct": -0.0174346125289091,
+          "p99_pct": 0.18927518955611333,
+          "es99_pct": 0.06830867793179252,
+          "advance_pct": -0.23811491534381446
+        },
+        "full_minus_pooled_pp": {
+          "mean_pct": -0.002188396465761855,
+          "p99_pct": 0.4339103755771738,
+          "es99_pct": 0.4675797986622534
+        },
+        "steady_minus_light_diagnostic_base_rent_usd_month": -21.02137390529606
+      },
+      {
+        "resale_multiplier": 1.5,
+        "failure_multiplier": 0.5,
+        "market_residual": 0.4,
+        "flat": {
+          "mean_pct": 4.040889158289366,
+          "p99_pct": 24.513580185370564,
+          "es99_pct": 30.05209667479449,
+          "advance_pct": 72.1051121838373
+        },
+        "full": {
+          "mean_pct": 4.022768808066636,
+          "p99_pct": 24.579392968552995,
+          "es99_pct": 30.102276342050498,
+          "advance_pct": 72.02750242639169
+        },
+        "full_minus_flat_pp": {
+          "mean_pct": -0.01812035022272962,
+          "p99_pct": 0.06581278318243022,
+          "es99_pct": 0.050179667256006866,
+          "advance_pct": -0.07760975744561449
+        },
+        "full_minus_pooled_pp": {
+          "mean_pct": -0.0028805218583052294,
+          "p99_pct": 0.29381254498311193,
+          "es99_pct": 0.45111759745595137
+        },
+        "steady_minus_light_diagnostic_base_rent_usd_month": -5.33532931663126
+      },
+      {
+        "resale_multiplier": 1.5,
+        "failure_multiplier": 1,
+        "market_residual": 0.4,
+        "flat": {
+          "mean_pct": 3.8592682213699474,
+          "p99_pct": 24.046339668895115,
+          "es99_pct": 29.69209989717137,
+          "advance_pct": 72.4530713074635
+        },
+        "full": {
+          "mean_pct": 3.8410375427885572,
+          "p99_pct": 24.207522740419915,
+          "es99_pct": 29.742088260723417,
+          "advance_pct": 72.52995676546841
+        },
+        "full_minus_flat_pp": {
+          "mean_pct": -0.01823067858139016,
+          "p99_pct": 0.16118307152479971,
+          "es99_pct": 0.04998836355204617,
+          "advance_pct": 0.07688545800490942
+        },
+        "full_minus_pooled_pp": {
+          "mean_pct": -0.0027574043407749826,
+          "p99_pct": 0.5019577205566179,
+          "es99_pct": 0.45006150168684655
+        },
+        "steady_minus_light_diagnostic_base_rent_usd_month": -2.7174844326550556
+      },
+      {
+        "resale_multiplier": 1.5,
+        "failure_multiplier": 1.5,
+        "market_residual": 0.4,
+        "flat": {
+          "mean_pct": 3.73474260092922,
+          "p99_pct": 24.096488890642956,
+          "es99_pct": 29.646772517337812,
+          "advance_pct": 72.78462484138257
+        },
+        "full": {
+          "mean_pct": 3.7168716953864487,
+          "p99_pct": 24.23808122941604,
+          "es99_pct": 29.767454999695904,
+          "advance_pct": 72.32316023908155
+        },
+        "full_minus_flat_pp": {
+          "mean_pct": -0.017870905542771265,
+          "p99_pct": 0.14159233877308353,
+          "es99_pct": 0.12068248235809165,
+          "advance_pct": -0.46146460230102093
+        },
+        "full_minus_pooled_pp": {
+          "mean_pct": -0.0022203057057503806,
+          "p99_pct": 0.4198797644285506,
+          "es99_pct": 0.5245567855477411
+        },
+        "steady_minus_light_diagnostic_base_rent_usd_month": 0.31514369955948496
+      }
+    ],
+    "by_market_residual": [
+      {
+        "resale_multiplier": 1,
+        "failure_multiplier": 1,
+        "market_residual": 0.25,
+        "flat": {
+          "mean_pct": 2.8768971842538633,
+          "p99_pct": 22.283163604240425,
+          "es99_pct": 28.132816816325597,
+          "advance_pct": 74.23780782151437
+        },
+        "full": {
+          "mean_pct": 2.8581525675997064,
+          "p99_pct": 22.07657835509267,
+          "es99_pct": 28.050033110151105,
+          "advance_pct": 74.5631286157462
+        },
+        "full_minus_flat_pp": {
+          "mean_pct": -0.018744616654156943,
+          "p99_pct": -0.20658524914775356,
+          "es99_pct": -0.08278370617449227,
+          "advance_pct": 0.32532079423182836
+        },
+        "full_minus_pooled_pp": {
+          "mean_pct": -0.0018100355186114747,
+          "p99_pct": 0.1063987820360488,
+          "es99_pct": 0.3433067658599569
+        },
+        "steady_minus_light_diagnostic_base_rent_usd_month": -34.641493090290396
+      },
+      {
+        "resale_multiplier": 1,
+        "failure_multiplier": 1,
+        "market_residual": 0.4,
+        "flat": {
+          "mean_pct": 4.168548418527066,
+          "p99_pct": 24.72876049659897,
+          "es99_pct": 30.170505400034152,
+          "advance_pct": 71.74857242876863
+        },
+        "full": {
+          "mean_pct": 4.150258448862635,
+          "p99_pct": 24.629769473135386,
+          "es99_pct": 30.214030205586617,
+          "advance_pct": 71.88172524930066
+        },
+        "full_minus_flat_pp": {
+          "mean_pct": -0.01828996966443075,
+          "p99_pct": -0.0989910234635829,
+          "es99_pct": 0.043524805552465295,
+          "advance_pct": 0.13315282053203248
+        },
+        "full_minus_pooled_pp": {
+          "mean_pct": -0.0033528995716336496,
+          "p99_pct": 0.159550892851275,
+          "es99_pct": 0.4426758992050921
+        },
+        "steady_minus_light_diagnostic_base_rent_usd_month": -14.980616354073845
+      },
+      {
+        "resale_multiplier": 1,
+        "failure_multiplier": 1,
+        "market_residual": 0.55,
+        "flat": {
+          "mean_pct": 5.503706217351854,
+          "p99_pct": 27.96145857104916,
+          "es99_pct": 33.0335171131727,
+          "advance_pct": 68.78711664669068
+        },
+        "full": {
+          "mean_pct": 5.4850174929558335,
+          "p99_pct": 28.257451524145495,
+          "es99_pct": 33.08046233648234,
+          "advance_pct": 68.58381161400277
+        },
+        "full_minus_flat_pp": {
+          "mean_pct": -0.01868872439602054,
+          "p99_pct": 0.29599295309633433,
+          "es99_pct": 0.046945223309641904,
+          "advance_pct": -0.20330503268790778
+        },
+        "full_minus_pooled_pp": {
+          "mean_pct": -0.004727900415287145,
+          "p99_pct": 0.5640069921440443,
+          "es99_pct": 0.42658989362981004
+        },
+        "steady_minus_light_diagnostic_base_rent_usd_month": 4.62714667639068
+      }
+    ]
+  },
+  "telemetry": {
+    "validation_seed": 20261214,
+    "split_seed": 0,
+    "tuning_nodes": 60,
+    "heldout_nodes": 340,
+    "selected": {
+      "k": 0.5,
+      "h": 3.0,
+      "gain_mode": "fleet",
+      "sigma_floor_w": 200.0,
+      "episode_merge_min": 30.0
+    },
+    "load_detection_within_60_minutes": {
+      "all": {
+        "hits": 151,
+        "events": 340,
+        "rate": 0.4441176470588235,
+        "exact_95_interval": [
+          0.3905227322265056,
+          0.49869436389000843
+        ]
+      },
+      "<25%": {
+        "hits": 25,
+        "events": 165,
+        "rate": 0.15151515151515152,
+        "exact_95_interval": [
+          0.1005161679818132,
+          0.21548975001541673
+        ]
+      },
+      "25-60%": {
+        "hits": 82,
+        "events": 131,
+        "rate": 0.6259541984732825,
+        "exact_95_interval": [
+          0.5371788667411377,
+          0.7088988469941462
+        ]
+      },
+      ">60%": {
+        "hits": 44,
+        "events": 44,
+        "rate": 1.0,
+        "exact_95_interval": [
+          0.9195800602364241,
+          1
+        ]
+      }
+    },
+    "clean_node_days": 1019.9986111111111,
+    "clean_episodes": 25,
+    "false_alerts_per_1000_node_days": 24.509837295530087,
+    "target_per_1000_node_days": 10.0,
+    "poisson_95_interval_per_1000_node_days": [
+      15.861474389857712,
+      36.18135485236481
+    ],
+    "illustrative_review_economics": [
+      {
+        "events_per_1000_node_days": 1,
+        "conditional_detection": 0.25,
+        "loss_per_event_usd": 50,
+        "alert_reviews": 24.759837295530087,
+        "gross_avoided_usd": 6.25,
+        "unmitigated_loss_usd": 43.75,
+        "break_even_usd_per_review": 0.252424922078479,
+        "net_usd_at_review_cost": {
+          "5": -117.54918647765044,
+          "25": -612.7459323882522
+        }
+      },
+      {
+        "events_per_1000_node_days": 1,
+        "conditional_detection": 0.25,
+        "loss_per_event_usd": 250,
+        "alert_reviews": 24.759837295530087,
+        "gross_avoided_usd": 31.25,
+        "unmitigated_loss_usd": 218.75,
+        "break_even_usd_per_review": 1.2621246103923949,
+        "net_usd_at_review_cost": {
+          "5": -92.54918647765044,
+          "25": -587.7459323882522
+        }
+      },
+      {
+        "events_per_1000_node_days": 1,
+        "conditional_detection": 0.45,
+        "loss_per_event_usd": 50,
+        "alert_reviews": 24.959837295530086,
+        "gross_avoided_usd": 11.25,
+        "unmitigated_loss_usd": 38.75,
+        "break_even_usd_per_review": 0.4507240919400824,
+        "net_usd_at_review_cost": {
+          "5": -113.54918647765044,
+          "25": -612.7459323882522
+        }
+      },
+      {
+        "events_per_1000_node_days": 1,
+        "conditional_detection": 0.45,
+        "loss_per_event_usd": 250,
+        "alert_reviews": 24.959837295530086,
+        "gross_avoided_usd": 56.25,
+        "unmitigated_loss_usd": 193.75,
+        "break_even_usd_per_review": 2.253620459700412,
+        "net_usd_at_review_cost": {
+          "5": -68.54918647765044,
+          "25": -567.7459323882522
+        }
+      },
+      {
+        "events_per_1000_node_days": 5,
+        "conditional_detection": 0.25,
+        "loss_per_event_usd": 50,
+        "alert_reviews": 25.759837295530087,
+        "gross_avoided_usd": 31.25,
+        "unmitigated_loss_usd": 218.75,
+        "break_even_usd_per_review": 1.2131287803367679,
+        "net_usd_at_review_cost": {
+          "5": -97.54918647765044,
+          "25": -612.7459323882522
+        }
+      },
+      {
+        "events_per_1000_node_days": 5,
+        "conditional_detection": 0.25,
+        "loss_per_event_usd": 250,
+        "alert_reviews": 25.759837295530087,
+        "gross_avoided_usd": 156.25,
+        "unmitigated_loss_usd": 1093.75,
+        "break_even_usd_per_review": 6.065643901683839,
+        "net_usd_at_review_cost": {
+          "5": 27.450813522349563,
+          "25": -487.7459323882522
+        }
+      },
+      {
+        "events_per_1000_node_days": 5,
+        "conditional_detection": 0.45,
+        "loss_per_event_usd": 50,
+        "alert_reviews": 26.759837295530087,
+        "gross_avoided_usd": 56.25,
+        "unmitigated_loss_usd": 193.75,
+        "break_even_usd_per_review": 2.1020307178547717,
+        "net_usd_at_review_cost": {
+          "5": -77.54918647765044,
+          "25": -612.7459323882522
+        }
+      },
+      {
+        "events_per_1000_node_days": 5,
+        "conditional_detection": 0.45,
+        "loss_per_event_usd": 250,
+        "alert_reviews": 26.759837295530087,
+        "gross_avoided_usd": 281.25,
+        "unmitigated_loss_usd": 968.75,
+        "break_even_usd_per_review": 10.510153589273859,
+        "net_usd_at_review_cost": {
+          "5": 147.45081352234956,
+          "25": -387.7459323882522
+        }
+      },
+      {
+        "events_per_1000_node_days": 20,
+        "conditional_detection": 0.25,
+        "loss_per_event_usd": 50,
+        "alert_reviews": 29.509837295530087,
+        "gross_avoided_usd": 125.0,
+        "unmitigated_loss_usd": 875.0,
+        "break_even_usd_per_review": 4.235875608129293,
+        "net_usd_at_review_cost": {
+          "5": -22.549186477650437,
+          "25": -612.7459323882522
+        }
+      },
+      {
+        "events_per_1000_node_days": 20,
+        "conditional_detection": 0.25,
+        "loss_per_event_usd": 250,
+        "alert_reviews": 29.509837295530087,
+        "gross_avoided_usd": 625.0,
+        "unmitigated_loss_usd": 4375.0,
+        "break_even_usd_per_review": 21.179378040646466,
+        "net_usd_at_review_cost": {
+          "5": 477.45081352234956,
+          "25": -112.74593238825219
+        }
+      },
+      {
+        "events_per_1000_node_days": 20,
+        "conditional_detection": 0.45,
+        "loss_per_event_usd": 50,
+        "alert_reviews": 33.50983729553009,
+        "gross_avoided_usd": 225.0,
+        "unmitigated_loss_usd": 775.0,
+        "break_even_usd_per_review": 6.714446209203557,
+        "net_usd_at_review_cost": {
+          "5": 57.45081352234956,
+          "25": -612.7459323882523
+        }
+      },
+      {
+        "events_per_1000_node_days": 20,
+        "conditional_detection": 0.45,
+        "loss_per_event_usd": 250,
+        "alert_reviews": 33.50983729553009,
+        "gross_avoided_usd": 1125.0,
+        "unmitigated_loss_usd": 3875.0,
+        "break_even_usd_per_review": 33.572231046017784,
+        "net_usd_at_review_cost": {
+          "5": 957.4508135223496,
+          "25": 287.2540676117477
+        }
+      }
+    ]
+  }
+}

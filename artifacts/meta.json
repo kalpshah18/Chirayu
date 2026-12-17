@@ -1,0 +1,250 @@
+{
+ "meta": {
+  "run_id": "7f9ea49-15c7f924",
+  "git_sha": "9d33a0c83b0ccd3ef42f7dbee7443d4f0ed9970d",
+  "created_at": "2026-12-17T09:56:06+00:00",
+  "config_hash": "15c7f924d521889c81a5c1a6262a0cbedaeb6b27feaa5d7a938fd175a203e1ca",
+  "seed": null,
+  "inputs": [
+   "artifacts/**/*.json"
+  ]
+ },
+ "run_id": "7f9ea49-15c7f924",
+ "git_sha": "9d33a0c83b0ccd3ef42f7dbee7443d4f0ed9970d",
+ "config_hash": "15c7f924d521889c81a5c1a6262a0cbedaeb6b27feaa5d7a938fd175a203e1ca",
+ "n_artifacts": 18,
+ "artifacts": [
+  {
+   "artifact": "archetypes.json",
+   "run_id": "7f9ea49-15c7f924",
+   "created_at": "2026-12-14T08:42:17+00:00",
+   "config_hash": "15c7f924d521889c81a5c1a6262a0cbedaeb6b27feaa5d7a938fd175a203e1ca",
+   "seed": 20261214,
+   "this_run": true,
+   "inputs": [
+    "data/reduced/supercloud/index.csv"
+   ]
+  },
+  {
+   "artifact": "book.json",
+   "run_id": "7f9ea49-15c7f924",
+   "created_at": "2026-12-14T08:44:32+00:00",
+   "config_hash": "15c7f924d521889c81a5c1a6262a0cbedaeb6b27feaa5d7a938fd175a203e1ca",
+   "seed": 20261214,
+   "this_run": true,
+   "inputs": [
+    "artifacts/archetypes.json",
+    "artifacts/calibration/market.json",
+    "artifacts/calibration/titan_aft.json",
+    "configs/risk_params.yaml",
+    "configs/lessees.yaml"
+   ]
+  },
+  {
+   "artifact": "calibration/market.json",
+   "run_id": "7f9ea49-15c7f924",
+   "created_at": "2026-12-14T08:43:48+00:00",
+   "config_hash": "15c7f924d521889c81a5c1a6262a0cbedaeb6b27feaa5d7a938fd175a203e1ca",
+   "seed": 20261214,
+   "this_run": true,
+   "inputs": [
+    "configs/risk_params.yaml#market"
+   ]
+  },
+  {
+   "artifact": "calibration/thermal.json",
+   "run_id": "7f9ea49-15c7f924",
+   "created_at": "2026-12-14T08:45:49+00:00",
+   "config_hash": "15c7f924d521889c81a5c1a6262a0cbedaeb6b27feaa5d7a938fd175a203e1ca",
+   "seed": null,
+   "this_run": true,
+   "inputs": [
+    "data/reduced/summit (held-out nodes)",
+    "artifacts/tamper/thermal_per_node.parquet"
+   ]
+  },
+  {
+   "artifact": "calibration/titan_aft.json",
+   "run_id": "7f9ea49-15c7f924",
+   "created_at": "2026-12-14T08:40:04+00:00",
+   "config_hash": "15c7f924d521889c81a5c1a6262a0cbedaeb6b27feaa5d7a938fd175a203e1ca",
+   "seed": null,
+   "this_run": true,
+   "inputs": [
+    "data/public/titan/gc_summary_loc.csv"
+   ]
+  },
+  {
+   "artifact": "data/summit_check.json",
+   "run_id": "7f9ea49-15c7f924",
+   "created_at": "2026-12-14T08:40:00+00:00",
+   "config_hash": "15c7f924d521889c81a5c1a6262a0cbedaeb6b27feaa5d7a938fd175a203e1ca",
+   "seed": null,
+   "this_run": true,
+   "inputs": [
+    "data/reduced/summit/split.json"
+   ]
+  },
+  {
+   "artifact": "data/supercloud_check.json",
+   "run_id": "7f9ea49-15c7f924",
+   "created_at": "2026-12-14T08:40:01+00:00",
+   "config_hash": "15c7f924d521889c81a5c1a6262a0cbedaeb6b27feaa5d7a938fd175a203e1ca",
+   "seed": null,
+   "this_run": true,
+   "inputs": [
+    "data/reduced/supercloud/index.csv"
+   ]
+  },
+  {
+   "artifact": "loss_attribution.json",
+   "run_id": "7f9ea49-15c7f924",
+   "created_at": "2026-12-14T08:44:32+00:00",
+   "config_hash": "15c7f924d521889c81a5c1a6262a0cbedaeb6b27feaa5d7a938fd175a203e1ca",
+   "seed": 20261214,
+   "this_run": true,
+   "inputs": [
+    "artifacts/archetypes.json",
+    "artifacts/calibration/market.json",
+    "artifacts/calibration/titan_aft.json",
+    "configs/risk_params.yaml",
+    "configs/lessees.yaml"
+   ]
+  },
+  {
+   "artifact": "market.json",
+   "run_id": "7f9ea49-15c7f924",
+   "created_at": "2026-12-14T08:49:40+00:00",
+   "config_hash": "15c7f924d521889c81a5c1a6262a0cbedaeb6b27feaa5d7a938fd175a203e1ca",
+   "seed": null,
+   "this_run": true,
+   "inputs": [
+    "data/market/snapshot_2026-12.csv"
+   ]
+  },
+  {
+   "artifact": "powercap.json",
+   "run_id": "7f9ea49-15c7f924",
+   "created_at": "2026-12-14T08:49:37+00:00",
+   "config_hash": "15c7f924d521889c81a5c1a6262a0cbedaeb6b27feaa5d7a938fd175a203e1ca",
+   "seed": null,
+   "this_run": true,
+   "inputs": [
+    "data/reduced/supercloud/index.csv",
+    "data/reduced/summit",
+    "artifacts/archetypes.json",
+    "artifacts/archetype_jobs_summary.csv",
+    "artifacts/tamper/thermal.json",
+    "configs/wear_params.yaml"
+   ]
+  },
+  {
+   "artifact": "pricer.json",
+   "run_id": "7f9ea49-15c7f924",
+   "created_at": "2026-12-14T08:49:39+00:00",
+   "config_hash": "15c7f924d521889c81a5c1a6262a0cbedaeb6b27feaa5d7a938fd175a203e1ca",
+   "seed": null,
+   "this_run": true,
+   "inputs": [
+    "artifacts/archetypes.json",
+    "artifacts/calibration/titan_aft.json",
+    "artifacts/powercap.json",
+    "configs/risk_params.yaml",
+    "configs/wear_params.yaml",
+    "configs/lessees.yaml"
+   ]
+  },
+  {
+   "artifact": "structuring.json",
+   "run_id": "7f9ea49-15c7f924",
+   "created_at": "2026-12-17T09:56:05+00:00",
+   "config_hash": "15c7f924d521889c81a5c1a6262a0cbedaeb6b27feaa5d7a938fd175a203e1ca",
+   "seed": 20261214,
+   "this_run": true,
+   "inputs": [
+    "artifacts/archetypes.json",
+    "artifacts/calibration/market.json",
+    "artifacts/calibration/titan_aft.json",
+    "configs/risk_params.yaml",
+    "configs/lessees.yaml"
+   ]
+  },
+  {
+   "artifact": "tamper/economics.json",
+   "run_id": "7f9ea49-15c7f924",
+   "created_at": "2026-12-14T08:45:47+00:00",
+   "config_hash": "15c7f924d521889c81a5c1a6262a0cbedaeb6b27feaa5d7a938fd175a203e1ca",
+   "seed": null,
+   "this_run": true,
+   "inputs": [
+    "artifacts/tamper/per_event.parquet",
+    "artifacts/tamper/summary.json",
+    "artifacts/archetypes.json",
+    "configs/risk_params.yaml"
+   ]
+  },
+  {
+   "artifact": "tamper/roc.json",
+   "run_id": "7f9ea49-15c7f924",
+   "created_at": "2026-12-14T08:45:43+00:00",
+   "config_hash": "15c7f924d521889c81a5c1a6262a0cbedaeb6b27feaa5d7a938fd175a203e1ca",
+   "seed": 20261214,
+   "this_run": true,
+   "inputs": [
+    "data/reduced/summit/split.json"
+   ]
+  },
+  {
+   "artifact": "tamper/rules.json",
+   "run_id": "7f9ea49-15c7f924",
+   "created_at": "2026-12-14T08:45:49+00:00",
+   "config_hash": "15c7f924d521889c81a5c1a6262a0cbedaeb6b27feaa5d7a938fd175a203e1ca",
+   "seed": null,
+   "this_run": true,
+   "inputs": [
+    "artifacts/tamper/economics.json",
+    "artifacts/tamper/summary.json",
+    "artifacts/tamper/rules_per_event.parquet",
+    "artifacts/archetypes.json"
+   ]
+  },
+  {
+   "artifact": "tamper/summary.json",
+   "run_id": "7f9ea49-15c7f924",
+   "created_at": "2026-12-14T08:45:43+00:00",
+   "config_hash": "15c7f924d521889c81a5c1a6262a0cbedaeb6b27feaa5d7a938fd175a203e1ca",
+   "seed": 20261214,
+   "this_run": true,
+   "inputs": [
+    "data/reduced/summit/split.json"
+   ]
+  },
+  {
+   "artifact": "tamper/thermal.json",
+   "run_id": "7f9ea49-15c7f924",
+   "created_at": "2026-12-14T08:48:55+00:00",
+   "config_hash": "15c7f924d521889c81a5c1a6262a0cbedaeb6b27feaa5d7a938fd175a203e1ca",
+   "seed": 20261214,
+   "this_run": true,
+   "inputs": [
+    "data/reduced/summit/split.json",
+    "artifacts/tamper/per_event.parquet",
+    "artifacts/tamper/rules.json"
+   ]
+  },
+  {
+   "artifact": "titan_condition.json",
+   "run_id": "7f9ea49-15c7f924",
+   "created_at": "2026-12-14T08:40:12+00:00",
+   "config_hash": "15c7f924d521889c81a5c1a6262a0cbedaeb6b27feaa5d7a938fd175a203e1ca",
+   "seed": 20261128,
+   "this_run": true,
+   "inputs": [
+    "data/public/titan/gc_summary_loc.csv"
+   ]
+  }
+ ],
+ "reused_from_earlier_runs": [],
+ "config_hash_mismatch": [],
+ "missing_meta": []
+}

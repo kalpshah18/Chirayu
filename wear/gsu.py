@@ -37,24 +37,28 @@ class GsuParams:
     k_boltzmann_ev: float
 
     @classmethod
-    def from_yaml(cls, path: Path = DEFAULT_CONFIG_PATH, tdp_w: float = 700.0) -> "GsuParams":
-        cfg = yaml.safe_load(Path(path).read_text())
-        ref = cfg["reference"]
-        tat = cfg["time_at_temperature_power"]
-        cyc = cfg["thermal_cycling"]
-        mem = cfg["memory_error_growth"]
+    def from_yaml(cls, path: Path = DEFAULT_CONFIG_PATH, tdp_w: float = 700.0) -> GsuParams:
+        cfg = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+
+        def v(*keys):
+            node = cfg
+            for k in keys:
+                node = node[k]
+            return node["value"] if isinstance(node, dict) and "value" in node else node
+
+        tat = ("time_at_temperature_power",)
         return cls(
-            T_ref_c=ref["T_ref_c"],
-            P_ref_w=ref["P_ref_frac_tdp"] * tdp_w,
-            Ea_cool_ev=tat["activation_energy_ev"]["cool_regime"]["value"],
-            Ea_hot_ev=tat["activation_energy_ev"]["hot_regime"]["value"],
-            regime_boundary_c=tat["activation_energy_ev"]["regime_boundary_c"],
-            power_exponent_n=tat["power_exponent_n"]["value"],
-            delta_T_ref_c=cyc["delta_T_ref_c"],
-            w_c=cyc["weight_w_c"]["value"],
-            m_exponent=cyc["exponent_m"]["value"],
-            w_m=mem["weight_w_m"]["value"],
-            k_boltzmann_ev=tat["boltzmann_ev_per_k"],
+            T_ref_c=v("reference", "T_ref_c"),
+            P_ref_w=v("reference", "P_ref_frac_tdp") * tdp_w,
+            Ea_cool_ev=v(*tat, "activation_energy_ev", "cool_regime"),
+            Ea_hot_ev=v(*tat, "activation_energy_ev", "hot_regime"),
+            regime_boundary_c=v(*tat, "regime_boundary_c"),
+            power_exponent_n=v(*tat, "power_exponent_n"),
+            delta_T_ref_c=v("thermal_cycling", "delta_T_ref_c"),
+            w_c=v("thermal_cycling", "weight_w_c"),
+            m_exponent=v("thermal_cycling", "exponent_m"),
+            w_m=v("memory_error_growth", "weight_w_m"),
+            k_boltzmann_ev=v(*tat, "boltzmann_ev_per_k"),
         )
 
 
